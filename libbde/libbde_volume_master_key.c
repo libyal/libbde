@@ -371,7 +371,8 @@ int libbde_volume_master_key_read(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	value_data      += sizeof( bde_metadata_entry_volume_master_key_header_t );
 	value_data_size -= sizeof( bde_metadata_entry_volume_master_key_header_t );
 
@@ -398,10 +399,10 @@ int libbde_volume_master_key_read(
 			goto on_error;
 		}
 		read_count = libbde_metadata_entry_read(
-			      property_metadata_entry,
-			      value_data,
-			      value_data_size,
-			      error );
+		              property_metadata_entry,
+		              value_data,
+		              value_data_size,
+		              error );
 
 		if( read_count == -1 )
 		{
@@ -698,6 +699,17 @@ int libbde_volume_master_key_get_identifier(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
 		 "%s: invalid GUID data size value too small.",
+		 function );
+
+		return( -1 );
+	}
+	if( guid_data_size > (size_t) SSIZE_MAX )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 "%s: invalid GUID data size value exceeds maximum.",
 		 function );
 
 		return( -1 );

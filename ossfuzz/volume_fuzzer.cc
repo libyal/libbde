@@ -26,8 +26,8 @@
  */
 extern "C" {
 
-#include "ossfuzz_libbfio.h"
 #include "ossfuzz_libbde.h"
+#include "ossfuzz_libbfio.h"
 
 #if !defined( LIBBDE_HAVE_BFIO )
 

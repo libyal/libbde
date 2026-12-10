@@ -20,19 +20,25 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
+#include "bde_test_functions.h"
 #include "bde_test_libbde.h"
+#include "bde_test_libbfio.h"
 #include "bde_test_libcerror.h"
 #include "bde_test_macros.h"
 #include "bde_test_memory.h"
 #include "bde_test_unused.h"
 
+#include "../libbde/libbde_definitions.h"
+#include "../libbde/libbde_encryption_context.h"
 #include "../libbde/libbde_io_handle.h"
 
 #if defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT )
@@ -48,7 +54,7 @@ int bde_test_io_handle_initialize(
 	int result                      = 0;
 
 #if defined( HAVE_BDE_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 1;
+	int number_of_malloc_fail_tests = 3;
 	int number_of_memset_fail_tests = 1;
 	int test_number                 = 0;
 #endif
@@ -398,6 +404,245 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libbde_io_handle_read_unencrypted_volume_header function
+ * Returns 1 if successful or 0 if not
+ */
+int bde_test_io_handle_read_unencrypted_volume_header(
+     void )
+{
+	uint8_t ntfs_header_data[ 512 ];
+
+	libbde_encryption_context_t *encryption_context = NULL;
+	libbde_io_handle_t *io_handle                   = NULL;
+	libbfio_handle_t *file_io_handle                = NULL;
+	libcerror_error_t *error                        = NULL;
+	int result                                      = 0;
+
+	/* Build a valid NTFS boot sector
+	 */
+	memory_set(
+	 ntfs_header_data,
+	 0,
+	 512 );
+
+	ntfs_header_data[ 0 ] = 0xeb;
+	ntfs_header_data[ 1 ] = 0x52;
+	ntfs_header_data[ 2 ] = 0x90;
+	memory_copy(
+	 &( ntfs_header_data[ 3 ] ),
+	 "NTFS    ",
+	 8 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( ntfs_header_data[ 11 ] ),
+	 512 );
+	ntfs_header_data[ 13 ] = 8;
+	ntfs_header_data[ 21 ] = 0xf8;
+	byte_stream_copy_from_uint64_little_endian(
+	 &( ntfs_header_data[ 40 ] ),
+	 (uint64_t) 1000 );
+	ntfs_header_data[ 64 ] = 1;
+	ntfs_header_data[ 68 ] = 1;
+	ntfs_header_data[ 510 ] = 0x55;
+	ntfs_header_data[ 511 ] = 0xaa;
+
+	/* Initialize test
+	 */
+	result = libbde_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->version          = LIBBDE_VERSION_WINDOWS_7;
+	io_handle->bytes_per_sector = 512;
+
+	result = libbde_encryption_context_initialize(
+	          &encryption_context,
+	          LIBBDE_ENCRYPTION_METHOD_NONE,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = bde_test_open_file_io_handle(
+	          &file_io_handle,
+	          ntfs_header_data,
+	          512,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular case: volume_size == 0 (parses NTFS volume header)
+	 */
+	result = libbde_io_handle_read_unencrypted_volume_header(
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          encryption_context,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	BDE_TEST_ASSERT_EQUAL_UINT64(
+	 "io_handle->volume_size",
+	 io_handle->volume_size,
+	 (uint64_t) ( 1001 * 512 ) );
+
+	/* Test regular case: volume_size already set
+	 */
+	result = libbde_io_handle_read_unencrypted_volume_header(
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          encryption_context,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libbde_io_handle_read_unencrypted_volume_header(
+	          NULL,
+	          file_io_handle,
+	          0,
+	          encryption_context,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbde_io_handle_read_unencrypted_volume_header(
+	          io_handle,
+	          file_io_handle,
+	          1024,
+	          encryption_context,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Invalid NTFS signature with volume_size == 0
+	 */
+	ntfs_header_data[ 3 ]  = 'X';
+	io_handle->volume_size = 0;
+
+	result = libbde_io_handle_read_unencrypted_volume_header(
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          encryption_context,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = bde_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libbde_encryption_context_free(
+	          &encryption_context,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbde_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( encryption_context != NULL )
+	{
+		libbde_encryption_context_free(
+		 &encryption_context,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libbde_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT ) */
 
 /* The main program
@@ -429,11 +674,9 @@ int main(
 	 "libbde_io_handle_clear",
 	 bde_test_io_handle_clear );
 
-	/* TODO: add tests for libbde_io_handle_read_volume_header */
-
-	/* TODO: add tests for libbde_io_handle_read_sector */
-
-	/* TODO: add tests for libbde_io_handle_read_unencrypted_volume_header */
+	BDE_TEST_RUN(
+	 "libbde_io_handle_read_unencrypted_volume_header",
+	 bde_test_io_handle_read_unencrypted_volume_header );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT ) */
 

@@ -90,7 +90,12 @@ int libbde_metadata_block_header_initialize(
 		 "%s: unable to clear metadata block header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *metadata_block_header );
+
+		*metadata_block_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -234,7 +239,7 @@ int libbde_metadata_block_header_read_data(
 
 		byte_stream_copy_to_uint32_little_endian(
 		 ( (bde_metadata_block_header_v2_t *) data )->number_of_volume_header_sectors,
-		metadata_block_header->number_of_volume_header_sectors );
+		 metadata_block_header->number_of_volume_header_sectors );
 	}
 	byte_stream_copy_to_uint64_little_endian(
 	 ( (bde_metadata_block_header_v1_t *) data )->first_metadata_offset,

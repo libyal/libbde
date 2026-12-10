@@ -92,7 +92,12 @@ int libbde_metadata_header_initialize(
 		 "%s: unable to clear metadata header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *metadata_header );
+
+		*metadata_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

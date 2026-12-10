@@ -28,8 +28,8 @@
 #include <stdlib.h>
 #endif
 
-#include "bde_test_libcerror.h"
 #include "bde_test_libbde.h"
+#include "bde_test_libcerror.h"
 #include "bde_test_macros.h"
 #include "bde_test_memory.h"
 #include "bde_test_unused.h"
@@ -307,6 +307,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT ) */
+#endif
 }
 

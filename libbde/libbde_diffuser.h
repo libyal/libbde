@@ -61,9 +61,9 @@ int libbde_diffuser_b_encrypt(
      size_t number_of_values,
      libcerror_error_t **error );
 
-#ifdef __cplusplus
+#if defined( __cplusplus )
 }
 #endif
 
-#endif
+#endif /* !defined( _LIBBDE_DIFFUSER_H ) */
 

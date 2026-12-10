@@ -22,6 +22,7 @@
 #include <common.h>
 #include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -29,13 +30,15 @@
 #endif
 
 #include "bde_test_functions.h"
+#include "bde_test_libbde.h"
 #include "bde_test_libbfio.h"
 #include "bde_test_libcerror.h"
-#include "bde_test_libbde.h"
 #include "bde_test_macros.h"
 #include "bde_test_memory.h"
 #include "bde_test_unused.h"
 
+#include "../libbde/libbde_definitions.h"
+#include "../libbde/libbde_io_handle.h"
 #include "../libbde/libbde_volume_header.h"
 
 uint8_t bde_test_volume_header_data1[ 512 ] = {
@@ -313,6 +316,8 @@ on_error:
 int bde_test_volume_header_read_data(
      void )
 {
+	uint8_t header_data[ 512 ];
+
 	libbde_volume_header_t *volume_header = NULL;
 	libcerror_error_t *error              = NULL;
 	int result                            = 0;
@@ -336,7 +341,7 @@ int bde_test_volume_header_read_data(
 	 "error",
 	 error );
 
-	/* Test regular cases
+	/* Test regular cases: Windows 7
 	 */
 	result = libbde_volume_header_read_data(
 	          volume_header,
@@ -348,6 +353,140 @@ int bde_test_volume_header_read_data(
 	 "result",
 	 result,
 	 1 );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "volume_header->version",
+	 volume_header->version,
+	 LIBBDE_VERSION_WINDOWS_7 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases: Used disk space only
+	 */
+	memory_copy(
+	 header_data,
+	 bde_test_volume_header_data1,
+	 512 );
+
+	memory_copy(
+	 &( header_data[ 160 ] ),
+	 bde_identifier_used_disk_space_only,
+	 16 );
+
+	result = libbde_volume_header_read_data(
+	          volume_header,
+	          header_data,
+	          512,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "volume_header->version",
+	 volume_header->version,
+	 LIBBDE_VERSION_USED_DISK_SPACE_ONLY );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases: BitLocker To Go
+	 */
+	memory_copy(
+	 header_data,
+	 bde_test_volume_header_data1,
+	 512 );
+
+	memory_set(
+	 &( header_data[ 160 ] ),
+	 0,
+	 16 );
+
+	memory_copy(
+	 &( header_data[ 424 ] ),
+	 bde_identifier,
+	 16 );
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( header_data[ 440 ] ),
+	 0x00010000ULL );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( header_data[ 448 ] ),
+	 0x00020000ULL );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( header_data[ 456 ] ),
+	 0x00030000ULL );
+
+	result = libbde_volume_header_read_data(
+	          volume_header,
+	          header_data,
+	          512,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "volume_header->version",
+	 volume_header->version,
+	 LIBBDE_VERSION_TO_GO );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases: Windows Vista
+	 */
+	memory_set(
+	 header_data,
+	 0,
+	 512 );
+
+	header_data[ 0 ] = 0xeb;
+	header_data[ 1 ] = 0x52;
+	header_data[ 2 ] = 0x90;
+	memory_copy(
+	 &( header_data[ 3 ] ),
+	 bde_signature,
+	 8 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( header_data[ 11 ] ),
+	 512 );
+	header_data[ 13 ] = 8;
+	byte_stream_copy_from_uint64_little_endian(
+	 &( header_data[ 40 ] ),
+	 (uint64_t) 4096 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( header_data[ 56 ] ),
+	 (uint64_t) 16 );
+
+	result = libbde_volume_header_read_data(
+	          volume_header,
+	          header_data,
+	          512,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "volume_header->version",
+	 volume_header->version,
+	 LIBBDE_VERSION_WINDOWS_VISTA );
+
+	BDE_TEST_ASSERT_EQUAL_UINT64(
+	 "volume_header->volume_size",
+	 volume_header->volume_size,
+	 (uint64_t) ( 4097 * 512 ) );
 
 	BDE_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -427,8 +566,188 @@ int bde_test_volume_header_read_data(
 	libcerror_error_free(
 	 &error );
 
-/* TODO: add test for error case where signature is invalid
- */
+	/* Test error case: invalid signature
+	 */
+	memory_set(
+	 header_data,
+	 0,
+	 512 );
+
+	result = libbde_volume_header_read_data(
+	          volume_header,
+	          header_data,
+	          512,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case: Vista invalid bytes per sector
+	 */
+	memory_copy(
+	 &( header_data[ 3 ] ),
+	 bde_signature,
+	 8 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( header_data[ 11 ] ),
+	 123 );
+
+	result = libbde_volume_header_read_data(
+	          volume_header,
+	          header_data,
+	          512,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case: Vista sectors per cluster block == 0
+	 */
+	byte_stream_copy_from_uint16_little_endian(
+	 &( header_data[ 11 ] ),
+	 512 );
+	header_data[ 13 ] = 0;
+
+	result = libbde_volume_header_read_data(
+	          volume_header,
+	          header_data,
+	          512,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case: Vista metadata offset overflow
+	 */
+	header_data[ 13 ] = 8;
+	byte_stream_copy_from_uint64_little_endian(
+	 &( header_data[ 56 ] ),
+	 UINT64_MAX );
+
+	result = libbde_volume_header_read_data(
+	          volume_header,
+	          header_data,
+	          512,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error cases: Win7 metadata offsets > INT64_MAX
+	 */
+	memory_copy(
+	 header_data,
+	 bde_test_volume_header_data1,
+	 512 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( header_data[ 176 ] ),
+	 UINT64_MAX );
+
+	result = libbde_volume_header_read_data(
+	          volume_header,
+	          header_data,
+	          512,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	memory_copy(
+	 header_data,
+	 bde_test_volume_header_data1,
+	 512 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( header_data[ 184 ] ),
+	 UINT64_MAX );
+
+	result = libbde_volume_header_read_data(
+	          volume_header,
+	          header_data,
+	          512,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	memory_copy(
+	 header_data,
+	 bde_test_volume_header_data1,
+	 512 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( header_data[ 192 ] ),
+	 UINT64_MAX );
+
+	result = libbde_volume_header_read_data(
+	          volume_header,
+	          header_data,
+	          512,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Clean up
 	 */
@@ -746,6 +1065,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT ) */
+#endif
 }
 

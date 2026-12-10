@@ -77,7 +77,7 @@ int libbde_error_sprint(
  */
 int libbde_error_backtrace_fprint(
      libbde_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

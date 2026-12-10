@@ -166,6 +166,75 @@ int bde_test_utf8_recovery_password_calculate_hash(
 	libcerror_error_free(
 	 &error );
 
+	/* Test invalid recovery password formats (returns 0)
+	 */
+	result = libbde_utf8_recovery_password_calculate_hash(
+	          (const uint8_t *) "123456-123456",
+	          14,
+	          password_hash,
+	          32,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbde_utf8_recovery_password_calculate_hash(
+	          (const uint8_t *) "000001-000000-000000-000000-000000-000000-000000-000000",
+	          56,
+	          password_hash,
+	          32,
+	          &error );
+
+	BDE_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbde_utf8_recovery_password_calculate_hash(
+	          (const uint8_t *) "999999-000000-000000-000000-000000-000000-000000-000000",
+	          56,
+	          password_hash,
+	          32,
+	          &error );
+
+	BDE_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbde_utf8_recovery_password_calculate_hash(
+	          (const uint8_t *) "abcdef-000000-000000-000000-000000-000000-000000-000000",
+	          56,
+	          password_hash,
+	          32,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
@@ -306,6 +375,86 @@ int bde_test_utf16_recovery_password_calculate_hash(
 	libcerror_error_free(
 	 &error );
 
+	/* Test invalid UTF-16 recovery password formats (returns 0)
+	 */
+	password[ 5 ] = '8';
+
+	result = libbde_utf16_recovery_password_calculate_hash(
+	          password,
+	          56,
+	          password_hash,
+	          32,
+	          &error );
+
+	BDE_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	password[ 0 ] = '9';
+	password[ 1 ] = '9';
+	password[ 2 ] = '9';
+	password[ 3 ] = '9';
+	password[ 4 ] = '9';
+	password[ 5 ] = '9';
+
+	result = libbde_utf16_recovery_password_calculate_hash(
+	          password,
+	          56,
+	          password_hash,
+	          32,
+	          &error );
+
+	BDE_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	password[ 0 ] = 'a';
+
+	result = libbde_utf16_recovery_password_calculate_hash(
+	          password,
+	          56,
+	          password_hash,
+	          32,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbde_utf16_recovery_password_calculate_hash(
+	          password,
+	          14,
+	          password_hash,
+	          32,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -353,6 +502,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT ) */
+#endif
 }
 

@@ -679,7 +679,8 @@ PyObject *pybde_volume_open(
 
 		Py_DecRef(
 		 utf8_string_object );
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 		if( result == -1 )
 		{
 			pybde_error_raise(
@@ -1561,7 +1562,7 @@ PyObject *pybde_volume_seek_offset(
 
 	Py_END_ALLOW_THREADS
 
- 	if( offset == -1 )
+	if( offset == -1 )
 	{
 		pybde_error_raise(
 		 error,
@@ -1999,10 +2000,10 @@ PyObject *pybde_volume_get_description(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libbde_volume_get_utf8_description(
-		  pybde_volume->volume,
-		  description,
-		  description_size,
-		  &error );
+	          pybde_volume->volume,
+	          description,
+	          description_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -2024,9 +2025,9 @@ PyObject *pybde_volume_get_description(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) description,
-			 (Py_ssize_t) description_size - 1,
-			 NULL );
+	                 (char *) description,
+	                 (Py_ssize_t) description_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 description );
@@ -2396,7 +2397,7 @@ PyObject *pybde_volume_set_password(
 	if( result == -1 )
 	{
 		pybde_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type unicode.",
 		 function );
 
@@ -2453,17 +2454,17 @@ PyObject *pybde_volume_set_password(
 
 #if PY_MAJOR_VERSION >= 3
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyBytes_Type );
+	          string_object,
+	          (PyObject *) &PyBytes_Type );
 #else
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyString_Type );
+	          string_object,
+	          (PyObject *) &PyString_Type );
 #endif
 	if( result == -1 )
 	{
 		pybde_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type string.",
 		 function );
 
@@ -2475,10 +2476,10 @@ PyObject *pybde_volume_set_password(
 
 #if PY_MAJOR_VERSION >= 3
 		password_string_narrow = PyBytes_AsString(
-				          string_object );
+		                          string_object );
 #else
 		password_string_narrow = PyString_AsString(
-				          string_object );
+		                          string_object );
 #endif
 		password_string_length = narrow_string_length(
 		                          password_string_narrow );
@@ -2651,7 +2652,7 @@ PyObject *pybde_volume_set_recovery_password(
 	if( result == -1 )
 	{
 		pybde_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type unicode.",
 		 function );
 
@@ -2708,17 +2709,17 @@ PyObject *pybde_volume_set_recovery_password(
 
 #if PY_MAJOR_VERSION >= 3
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyBytes_Type );
+	          string_object,
+	          (PyObject *) &PyBytes_Type );
 #else
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyString_Type );
+	          string_object,
+	          (PyObject *) &PyString_Type );
 #endif
 	if( result == -1 )
 	{
 		pybde_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type string.",
 		 function );
 
@@ -2905,7 +2906,7 @@ PyObject *pybde_volume_read_startup_key(
 	if( result == -1 )
 	{
 		pybde_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type unicode.",
 		 function );
 
@@ -2958,17 +2959,17 @@ PyObject *pybde_volume_read_startup_key(
 
 #if PY_MAJOR_VERSION >= 3
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyBytes_Type );
+	          string_object,
+	          (PyObject *) &PyBytes_Type );
 #else
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyString_Type );
+	          string_object,
+	          (PyObject *) &PyString_Type );
 #endif
 	if( result == -1 )
 	{
 		pybde_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type string.",
 		 function );
 
@@ -2980,10 +2981,10 @@ PyObject *pybde_volume_read_startup_key(
 
 #if PY_MAJOR_VERSION >= 3
 		filename_narrow = PyBytes_AsString(
-				   string_object );
+		                   string_object );
 #else
 		filename_narrow = PyString_AsString(
-				   string_object );
+		                   string_object );
 #endif
 		Py_BEGIN_ALLOW_THREADS
 

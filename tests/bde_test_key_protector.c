@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -34,6 +35,256 @@
 #include "bde_test_unused.h"
 
 #include "../libbde/libbde_key_protector.h"
+#include "../libbde/libbde_volume_master_key.h"
+
+#if defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT )
+
+/* Tests the libbde_key_protector_initialize function
+ * Returns 1 if successful or 0 if not
+ */
+int bde_test_key_protector_initialize(
+     void )
+{
+	libbde_key_protector_t *key_protector         = NULL;
+	libbde_volume_master_key_t *volume_master_key = NULL;
+	libcerror_error_t *error                      = NULL;
+	int result                                    = 0;
+
+#if defined( HAVE_BDE_TEST_MEMORY )
+	int number_of_malloc_fail_tests               = 1;
+	int number_of_memset_fail_tests               = 1;
+	int test_number                               = 0;
+#endif
+
+	/* Initialize test
+	 */
+	result = libbde_volume_master_key_initialize(
+	          &volume_master_key,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "volume_master_key",
+	 volume_master_key );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libbde_key_protector_initialize(
+	          &key_protector,
+	          volume_master_key,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "key_protector",
+	 key_protector );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbde_key_protector_free(
+	          &key_protector,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "key_protector",
+	 key_protector );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libbde_key_protector_initialize(
+	          NULL,
+	          volume_master_key,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	key_protector = (libbde_key_protector_t *) 0x12345678UL;
+
+	result = libbde_key_protector_initialize(
+	          &key_protector,
+	          volume_master_key,
+	          &error );
+
+	key_protector = NULL;
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_BDE_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libbde_key_protector_initialize with malloc failing
+		 */
+		bde_test_malloc_attempts_before_fail = test_number;
+
+		result = libbde_key_protector_initialize(
+		          &key_protector,
+		          volume_master_key,
+		          &error );
+
+		if( bde_test_malloc_attempts_before_fail != -1 )
+		{
+			bde_test_malloc_attempts_before_fail = -1;
+
+			if( key_protector != NULL )
+			{
+				libbde_key_protector_free(
+				 &key_protector,
+				 NULL );
+			}
+		}
+		else
+		{
+			BDE_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			BDE_TEST_ASSERT_IS_NULL(
+			 "key_protector",
+			 key_protector );
+
+			BDE_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		/* Test libbde_key_protector_initialize with memset failing
+		 */
+		bde_test_memset_attempts_before_fail = test_number;
+
+		result = libbde_key_protector_initialize(
+		          &key_protector,
+		          volume_master_key,
+		          &error );
+
+		if( bde_test_memset_attempts_before_fail != -1 )
+		{
+			bde_test_memset_attempts_before_fail = -1;
+
+			if( key_protector != NULL )
+			{
+				libbde_key_protector_free(
+				 &key_protector,
+				 NULL );
+			}
+		}
+		else
+		{
+			BDE_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			BDE_TEST_ASSERT_IS_NULL(
+			 "key_protector",
+			 key_protector );
+
+			BDE_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_BDE_TEST_MEMORY ) */
+
+	/* Clean up
+	 */
+	result = libbde_volume_master_key_free(
+	          &volume_master_key,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "volume_master_key",
+	 volume_master_key );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( key_protector != NULL )
+	{
+		libbde_key_protector_free(
+		 &key_protector,
+		 NULL );
+	}
+	if( volume_master_key != NULL )
+	{
+		libbde_volume_master_key_free(
+		 &volume_master_key,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT ) */
 
 /* Tests the libbde_key_protector_free function
  * Returns 1 if successful or 0 if not
@@ -75,6 +326,374 @@ on_error:
 
 #if defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT )
 
+/* Tests the libbde_key_protector_get_identifier function
+ * Returns 1 if successful or 0 if not
+ */
+int bde_test_key_protector_get_identifier(
+     void )
+{
+	uint8_t expected_guid[ 16 ] = {
+		0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
+		0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10
+	};
+	uint8_t guid_data[ 16 ];
+
+	libbde_key_protector_t *key_protector        = NULL;
+	libbde_volume_master_key_t *volume_master_key = NULL;
+	libcerror_error_t *error                     = NULL;
+	int result                                   = 0;
+
+	/* Initialize test
+	 */
+	result = libbde_volume_master_key_initialize(
+	          &volume_master_key,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "volume_master_key",
+	 volume_master_key );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	memory_copy(
+	 volume_master_key->identifier,
+	 expected_guid,
+	 16 );
+
+	result = libbde_key_protector_initialize(
+	          &key_protector,
+	          volume_master_key,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "key_protector",
+	 key_protector );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libbde_key_protector_get_identifier(
+	          key_protector,
+	          guid_data,
+	          16,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          guid_data,
+	          expected_guid,
+	          16 );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test error cases
+	 */
+	result = libbde_key_protector_get_identifier(
+	          NULL,
+	          guid_data,
+	          16,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbde_key_protector_get_identifier(
+	          key_protector,
+	          NULL,
+	          16,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbde_key_protector_get_identifier(
+	          key_protector,
+	          guid_data,
+	          0,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libbde_key_protector_free(
+	          &key_protector,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "key_protector",
+	 key_protector );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbde_volume_master_key_free(
+	          &volume_master_key,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "volume_master_key",
+	 volume_master_key );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( key_protector != NULL )
+	{
+		libbde_key_protector_free(
+		 &key_protector,
+		 NULL );
+	}
+	if( volume_master_key != NULL )
+	{
+		libbde_volume_master_key_free(
+		 &volume_master_key,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libbde_key_protector_get_type function
+ * Returns 1 if successful or 0 if not
+ */
+int bde_test_key_protector_get_type(
+     void )
+{
+	libbde_key_protector_t *key_protector         = NULL;
+	libbde_volume_master_key_t *volume_master_key = NULL;
+	libcerror_error_t *error                      = NULL;
+	uint16_t type                                 = 0;
+	int result                                    = 0;
+
+	/* Initialize test
+	 */
+	result = libbde_volume_master_key_initialize(
+	          &volume_master_key,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "volume_master_key",
+	 volume_master_key );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	volume_master_key->protection_type = LIBBDE_KEY_PROTECTION_TYPE_PASSWORD;
+
+	result = libbde_key_protector_initialize(
+	          &key_protector,
+	          volume_master_key,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "key_protector",
+	 key_protector );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libbde_key_protector_get_type(
+	          key_protector,
+	          &type,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_EQUAL_UINT16(
+	 "type",
+	 type,
+	 LIBBDE_KEY_PROTECTION_TYPE_PASSWORD );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libbde_key_protector_get_type(
+	          NULL,
+	          &type,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbde_key_protector_get_type(
+	          key_protector,
+	          NULL,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libbde_key_protector_free(
+	          &key_protector,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "key_protector",
+	 key_protector );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbde_volume_master_key_free(
+	          &volume_master_key,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "volume_master_key",
+	 volume_master_key );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( key_protector != NULL )
+	{
+		libbde_key_protector_free(
+		 &key_protector,
+		 NULL );
+	}
+	if( volume_master_key != NULL )
+	{
+		libbde_volume_master_key_free(
+		 &volume_master_key,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT ) */
 
 /* The main program
@@ -94,9 +713,11 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT )
 
-	/* TODO: add tests for libbde_key_protector_initialize */
+	BDE_TEST_RUN(
+	 "libbde_key_protector_initialize",
+	 bde_test_key_protector_initialize );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT ) */
+#endif
 
 	BDE_TEST_RUN(
 	 "libbde_key_protector_free",
@@ -104,9 +725,13 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT )
 
-	/* TODO: add tests for libbde_key_protector_get_identifier */
+	BDE_TEST_RUN(
+	 "libbde_key_protector_get_identifier",
+	 bde_test_key_protector_get_identifier );
 
-	/* TODO: add tests for libbde_key_protector_get_type */
+	BDE_TEST_RUN(
+	 "libbde_key_protector_get_type",
+	 bde_test_key_protector_get_type );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT ) */
 
@@ -115,4 +740,3 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 }
-

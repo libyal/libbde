@@ -28,7 +28,6 @@
 #include <types.h>
 #include <wide_string.h>
 
-#include "byte_size_string.h"
 #include "bdetools_input.h"
 #include "bdetools_libbde.h"
 #include "bdetools_libbfio.h"
@@ -37,6 +36,7 @@
 #include "bdetools_libfdatetime.h"
 #include "bdetools_libfguid.h"
 #include "bdetools_libuna.h"
+#include "byte_size_string.h"
 #include "info_handle.h"
 
 #if !defined( LIBBDE_HAVE_BFIO )
@@ -1163,10 +1163,20 @@ int info_handle_open(
 
 				goto on_error;
 			}
-			memory_set(
-			 password,
-			 0,
-			 64 );
+			if( memory_set(
+			     password,
+			     0,
+			     64 ) == NULL )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_MEMORY,
+				 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+				 "%s: unable to clear password.",
+				 function );
+
+				goto on_error;
+			}
 		}
 		fprintf(
 		 stdout,
@@ -1344,18 +1354,18 @@ int info_handle_filetime_value_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfdatetime_filetime_copy_to_utf16_string(
-			  filetime,
-			  (uint16_t *) date_time_string,
-			  48,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-			  error );
+		          filetime,
+		          (uint16_t *) date_time_string,
+		          48,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
+		          error );
 #else
 		result = libfdatetime_filetime_copy_to_utf8_string(
-			  filetime,
-			  (uint8_t *) date_time_string,
-			  48,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-			  error );
+		          filetime,
+		          (uint8_t *) date_time_string,
+		          48,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -1457,18 +1467,18 @@ int info_handle_guid_value_fprint(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libfguid_identifier_copy_to_utf16_string(
-		  guid,
-		  (uint16_t *) guid_string,
-		  48,
-		  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-		  error );
+	          guid,
+	          (uint16_t *) guid_string,
+	          48,
+	          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+	          error );
 #else
 	result = libfguid_identifier_copy_to_utf8_string(
-		  guid,
-		  (uint8_t *) guid_string,
-		  48,
-		  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-		  error );
+	          guid,
+	          (uint8_t *) guid_string,
+	          48,
+	          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+	          error );
 #endif
 	if( result != 1 )
 	{
@@ -1519,12 +1529,12 @@ int info_handle_volume_fprint(
      info_handle_t *info_handle,
      libcerror_error_t **error )
 {
-        system_character_t byte_size_string[ 16 ];
+	system_character_t byte_size_string[ 16 ];
 	uint8_t guid_data[ 16 ];
 
 	libbde_key_protector_t *key_protector = NULL;
 	system_character_t *value_string      = NULL;
-	static char *function                 = "bdeinfo_volume_info_fprint";
+	static char *function                 = "info_handle_volume_fprint";
 	size64_t volume_size                  = 0;
 	size_t value_string_size              = 0;
 	uint64_t value_64bit                  = 0;

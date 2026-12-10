@@ -91,7 +91,12 @@ int libbde_stretch_key_initialize(
 		 "%s: unable to clear stretch key.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *stretch_key );
+
+		*stretch_key = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

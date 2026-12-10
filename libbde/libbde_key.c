@@ -91,7 +91,12 @@ int libbde_key_initialize(
 		 "%s: unable to clear key.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *key );
+
+		*key = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

@@ -811,7 +811,8 @@ int libbde_encryption_context_crypt(
 #endif
 	if( mode == LIBBDE_ENCRYPTION_CRYPT_MODE_ENCRYPT )
 	{
-/* TODO safe guard input data ? */
+		/* TODO safe guard input data ?
+		 */
 		if( ( context->method == LIBBDE_ENCRYPTION_METHOD_AES_128_CBC_DIFFUSER )
 		 || ( context->method == LIBBDE_ENCRYPTION_METHOD_AES_256_CBC_DIFFUSER ) )
 		{

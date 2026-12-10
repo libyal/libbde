@@ -94,7 +94,12 @@ int libbde_io_handle_initialize(
 		 "%s: unable to clear IO handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *io_handle );
+
+		*io_handle = NULL;
+
+		return( -1 );
 	}
 	if( libcdata_range_list_initialize(
 	     &( ( *io_handle )->metadata_range_list ),

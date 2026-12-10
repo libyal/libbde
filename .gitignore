@@ -131,6 +131,7 @@ stamp-h[1-9]
 /bdetools/*.exe
 /bdetools/bdeinfo
 /bdetools/bdemount
+/ossfuzz/*_fuzzer
 /tests/*.dir
 /tests/*.exe
 /tests/*.log
@@ -138,6 +139,7 @@ stamp-h[1-9]
 /tests/atconfig
 /tests/atlocal
 /tests/bde_test_aes_ccm_encrypted_key
+/tests/bde_test_debug
 /tests/bde_test_diffuser
 /tests/bde_test_encryption_context
 /tests/bde_test_eow_block_map
@@ -153,6 +155,7 @@ stamp-h[1-9]
 /tests/bde_test_metadata_entry
 /tests/bde_test_metadata_header
 /tests/bde_test_notify
+/tests/bde_test_ntfs_volume_header
 /tests/bde_test_password
 /tests/bde_test_password_keep
 /tests/bde_test_recovery

@@ -104,7 +104,12 @@ int libbde_sector_data_vector_initialize(
 		 "%s: unable to clear sector data vector.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *sector_data_vector );
+
+		*sector_data_vector = NULL;
+
+		return( -1 );
 	}
 	if( libfcache_date_time_get_timestamp(
 	     &( ( *sector_data_vector )->cache_timestamp ),

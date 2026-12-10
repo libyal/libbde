@@ -584,7 +584,101 @@ int bde_test_sector_data_read_file_io_handle(
 	libcerror_error_free(
 	 &error );
 
-/* TODO add more tests */
+	/* Test Vista sector 0 NTFS signature rewrite
+	 */
+	io_handle->version                         = LIBBDE_VERSION_WINDOWS_VISTA;
+	io_handle->mft_mirror_cluster_block_number = 42;
+
+	result = libbde_sector_data_read_file_io_handle(
+	          sector_data,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          encryption_context,
+	          0,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test LIBBDE_ENCRYPTION_METHOD_NONE
+	 */
+	io_handle->version         = LIBBDE_VERSION_WINDOWS_7;
+	encryption_context->method = LIBBDE_ENCRYPTION_METHOD_NONE;
+
+	result = libbde_sector_data_read_file_io_handle(
+	          sector_data,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          encryption_context,
+	          0,
+	          &error );
+
+	encryption_context->method = LIBBDE_ENCRYPTION_METHOD_AES_128_CBC;
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test bytes_per_sector == 0 and negative volume_header_offset error cases
+	 */
+	io_handle->bytes_per_sector = 0;
+
+	result = libbde_sector_data_read_file_io_handle(
+	          sector_data,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          encryption_context,
+	          0,
+	          &error );
+
+	io_handle->bytes_per_sector = 512;
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->volume_header_offset = -1;
+	io_handle->volume_header_size   = 8192;
+
+	result = libbde_sector_data_read_file_io_handle(
+	          sector_data,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          encryption_context,
+	          0,
+	          &error );
+
+	io_handle->volume_header_offset = 0;
+	io_handle->volume_header_size   = 0;
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->version = LIBBDE_VERSION_WINDOWS_VISTA;
 
 	/* Clean up file IO handle
 	 */
@@ -784,6 +878,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT ) */
+#endif
 }
 

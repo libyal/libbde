@@ -27,8 +27,8 @@
 
 #include "libbde_encryption_context.h"
 #include "libbde_io_handle.h"
-#include "libbde_libcerror.h"
 #include "libbde_libbfio.h"
+#include "libbde_libcerror.h"
 #include "libbde_libfcache.h"
 #include "libbde_sector_data.h"
 

@@ -97,7 +97,12 @@ int libbde_external_key_initialize(
 		 "%s: unable to clear external key.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *external_key );
+
+		*external_key = NULL;
+
+		return( -1 );
 	}
 	if( libcdata_array_initialize(
 	     &( ( *external_key )->entries_array ),
@@ -307,7 +312,8 @@ int libbde_external_key_read(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	value_data      += sizeof( bde_metadata_entry_external_key_header_t );
 	value_data_size -= sizeof( bde_metadata_entry_external_key_header_t );
 
@@ -334,10 +340,10 @@ int libbde_external_key_read(
 			goto on_error;
 		}
 		read_count = libbde_metadata_entry_read(
-			      property_metadata_entry,
-			      value_data,
-			      value_data_size,
-			      error );
+		              property_metadata_entry,
+		              value_data,
+		              value_data_size,
+		              error );
 
 		if( read_count == -1 )
 		{

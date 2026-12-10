@@ -32,13 +32,13 @@
 #include "libbde_eow_block_record.h"
 #include "libbde_eow_descriptor.h"
 #include "libbde_io_handle.h"
+#include "libbde_key_protector.h"
 #include "libbde_libbfio.h"
 #include "libbde_libcerror.h"
 #include "libbde_libcnotify.h"
 #include "libbde_libcthreads.h"
 #include "libbde_metadata.h"
 #include "libbde_metadata_header.h"
-#include "libbde_key_protector.h"
 #include "libbde_password.h"
 #include "libbde_recovery.h"
 #include "libbde_sector_data.h"
@@ -717,9 +717,8 @@ int libbde_volume_open_wide(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_OPEN_FAILED,
-		 "%s: unable to open volume: %ls.",
-		 function,
-		 filename );
+		 "%s: unable to open volume.",
+		 function );
 
 		goto on_error;
 	}
@@ -2944,11 +2943,11 @@ ssize_t libbde_volume_read_buffer(
 	}
 #endif
 	read_count = libbde_internal_volume_read_buffer_from_file_io_handle(
-		      internal_volume,
-		      internal_volume->file_io_handle,
-		      buffer,
-		      buffer_size,
-		      error );
+	              internal_volume,
+	              internal_volume->file_io_handle,
+	              buffer,
+	              buffer_size,
+	              error );
 
 	if( read_count == -1 )
 	{
@@ -3037,11 +3036,11 @@ ssize_t libbde_volume_read_buffer_at_offset(
 		goto on_error;
 	}
 	read_count = libbde_internal_volume_read_buffer_from_file_io_handle(
-		      internal_volume,
-		      internal_volume->file_io_handle,
-		      buffer,
-		      buffer_size,
-		      error );
+	              internal_volume,
+	              internal_volume->file_io_handle,
+	              buffer,
+	              buffer_size,
+	              error );
 
 	if( read_count == -1 )
 	{
@@ -3633,7 +3632,7 @@ int libbde_volume_get_creation_time(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve creation time",
+		 "%s: unable to retrieve creation time.",
 		 function );
 
 		result = -1;
@@ -4871,12 +4870,12 @@ int libbde_volume_read_startup_key(
 	     filename_length,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -4917,7 +4916,7 @@ on_error:
 		 &file_io_handle,
 		 NULL );
 	}
-        return( -1 );
+	return( -1 );
 }
 
 #if defined( HAVE_WIDE_CHARACTER_TYPE )
@@ -4979,12 +4978,12 @@ int libbde_volume_read_startup_key_wide(
 	     filename_length,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -4997,9 +4996,8 @@ int libbde_volume_read_startup_key_wide(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_OPEN_FAILED,
-		 "%s: unable to open startup key file: %ls.",
-		 function,
-		 filename );
+		 "%s: unable to open startup key file.",
+		 function );
 
 		goto on_error;
 	}
@@ -5025,7 +5023,7 @@ on_error:
 		 &file_io_handle,
 		 NULL );
 	}
-        return( -1 );
+	return( -1 );
 }
 
 #endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
@@ -5301,7 +5299,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }

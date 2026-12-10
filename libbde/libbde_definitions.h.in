@@ -48,16 +48,22 @@
 enum LIBBDE_ACCESS_FLAGS
 {
 	LIBBDE_ACCESS_FLAG_READ				= 0x01,
-/* Reserved: not supported yet */
+
+	/* Reserved: not supported yet
+	 */
 	LIBBDE_ACCESS_FLAG_WRITE			= 0x02
 };
 
 /* The file access macros
  */
 #define LIBBDE_OPEN_READ				( LIBBDE_ACCESS_FLAG_READ )
-/* Reserved: not supported yet */
+
+/* Reserved: not supported yet
+ */
 #define LIBBDE_OPEN_WRITE				( LIBBDE_ACCESS_FLAG_WRITE )
-/* Reserved: not supported yet */
+
+/* Reserved: not supported yet
+ */
 #define LIBBDE_OPEN_READ_WRITE				( LIBBDE_ACCESS_FLAG_READ | LIBBDE_ACCESS_FLAG_WRITE )
 
 /* The version
@@ -97,7 +103,7 @@ enum LIBBDE_KEY_PROTECTION_TYPES
 
 	LIBBDE_KEY_PROTECTION_TYPE_RECOVERY_PASSWORD	= 0x0800,
 
-	LIBBDE_KEY_PROTECTION_TYPE_PASSWORD		= 0x2000,
+	LIBBDE_KEY_PROTECTION_TYPE_PASSWORD		= 0x2000
 };
 
 #endif /* !defined( HAVE_LOCAL_LIBBDE ) */
@@ -115,7 +121,7 @@ enum LIBBDE_ENTRY_TYPES
 	LIBBDE_ENTRY_TYPE_STARTUP_KEY			= 0x0006,
 	LIBBDE_ENTRY_TYPE_DESCRIPTION			= 0x0007,
 
-	LIBBDE_ENTRY_TYPE_VOLUME_HEADER_BLOCK		= 0x000f,
+	LIBBDE_ENTRY_TYPE_VOLUME_HEADER_BLOCK		= 0x000f
 };
 
 /* TODO 0x000b

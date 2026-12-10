@@ -416,16 +416,16 @@ int libbde_check_volume_signature_file_io_handle(
 		result = 1;
 	}
 	else if( memory_compare(
-		  &( signature[ 160 ] ),
-		  bde_identifier_used_disk_space_only,
-		  16 ) == 0 )
+	          &( signature[ 160 ] ),
+	          bde_identifier_used_disk_space_only,
+	          16 ) == 0 )
 	{
 		result = 1;
 	}
 	else if( memory_compare(
-		  &( signature[ 424 ] ),
-		  bde_identifier,
-		  16 ) == 0 )
+	          &( signature[ 424 ] ),
+	          bde_identifier,
+	          16 ) == 0 )
 	{
 		result = 1;
 	}

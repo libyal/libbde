@@ -96,7 +96,12 @@ int libbde_metadata_entry_initialize(
 		 "%s: unable to clear metadata entry.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *metadata_entry );
+
+		*metadata_entry = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -363,18 +368,18 @@ int libbde_metadata_entry_read_string(
 	{
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libuna_utf16_string_size_from_utf16_stream(
-			  metadata_entry->value_data,
-			  (size_t) metadata_entry->value_data_size,
-			  LIBUNA_ENDIAN_LITTLE,
-			  &value_string_size,
-			  error );
+		          metadata_entry->value_data,
+		          (size_t) metadata_entry->value_data_size,
+		          LIBUNA_ENDIAN_LITTLE,
+		          &value_string_size,
+		          error );
 #else
 		result = libuna_utf8_string_size_from_utf16_stream(
-			  metadata_entry->value_data,
-			  (size_t) metadata_entry->value_data_size,
-			  LIBUNA_ENDIAN_LITTLE,
-			  &value_string_size,
-			  error );
+		          metadata_entry->value_data,
+		          (size_t) metadata_entry->value_data_size,
+		          LIBUNA_ENDIAN_LITTLE,
+		          &value_string_size,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -401,7 +406,7 @@ int libbde_metadata_entry_read_string(
 				goto on_error;
 			}
 			value_string = system_string_allocate(
-					value_string_size );
+			                value_string_size );
 
 			if( value_string == NULL )
 			{
@@ -416,20 +421,20 @@ int libbde_metadata_entry_read_string(
 			}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libuna_utf16_string_copy_from_utf16_stream(
-				  (libuna_utf16_character_t *) value_string,
-				  value_string_size,
-				  metadata_entry->value_data,
-				  (size_t) metadata_entry->value_data_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  error );
+			          (libuna_utf16_character_t *) value_string,
+			          value_string_size,
+			          metadata_entry->value_data,
+			          (size_t) metadata_entry->value_data_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          error );
 #else
 			result = libuna_utf8_string_copy_from_utf16_stream(
-				  (libuna_utf8_character_t *) value_string,
-				  value_string_size,
-				  metadata_entry->value_data,
-				  (size_t) metadata_entry->value_data_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  error );
+			          (libuna_utf8_character_t *) value_string,
+			          value_string_size,
+			          metadata_entry->value_data,
+			          (size_t) metadata_entry->value_data_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          error );
 #endif
 			if( result != 1 )
 			{

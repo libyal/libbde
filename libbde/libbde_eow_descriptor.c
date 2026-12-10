@@ -90,7 +90,12 @@ int libbde_eow_descriptor_initialize(
 		 "%s: unable to clear Encrypt-on-Write (EOW) descriptor.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *eow_descriptor );
+
+		*eow_descriptor = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

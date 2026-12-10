@@ -712,10 +712,10 @@ int libbde_metadata_read_entries_data(
 			goto on_error;
 		}
 		read_count = libbde_metadata_entry_read(
-			      metadata_entry,
-			      &( entries_data[ entries_data_offset ] ),
-			      entries_data_size,
-			      error );
+		              metadata_entry,
+		              &( entries_data[ entries_data_offset ] ),
+		              entries_data_size,
+		              error );
 
 		if( read_count == -1 )
 		{
@@ -819,7 +819,8 @@ int libbde_metadata_read_entries_data(
 				break;
 
 			case LIBBDE_ENTRY_TYPE_FULL_VOLUME_ENCRYPTION_KEY:
-/* TODO change to name */
+			/* TODO change to name
+			 */
 			case 0x000b:
 				if( libbde_aes_ccm_encrypted_key_initialize(
 				     &aes_ccm_encrypted_key,
@@ -857,7 +858,8 @@ int libbde_metadata_read_entries_data(
 				}
 				if( metadata_entry->type == 0x000b )
 				{
-/* TODO store key somewhere */
+					/* TODO store key somewhere
+					 */
 				}
 				if( aes_ccm_encrypted_key != NULL )
 				{
@@ -1005,7 +1007,8 @@ int libbde_metadata_read_entries_data(
 			case LIBBDE_ENTRY_TYPE_VOLUME_HEADER_BLOCK:
 				if( metadata_entry->value_type == LIBBDE_VALUE_TYPE_OFFSET_AND_SIZE )
 				{
-/* TODO move to separate function and check for the size */
+					/* TODO move to separate function and check for the size
+					 */
 					if( metadata_entry->value_data_size < 16 )
 					{
 						libcerror_error_set(
@@ -1313,7 +1316,7 @@ int libbde_metadata_read_volume_master_key(
 			goto on_error;
 		}
 		unencrypted_data = (uint8_t *) memory_allocate(
-						unencrypted_data_size );
+		                                unencrypted_data_size );
 
 		if( unencrypted_data == NULL )
 		{
@@ -1401,7 +1404,8 @@ int libbde_metadata_read_volume_master_key(
 			 0 );
 		}
 #endif
-/* TODO improve this check */
+		/* TODO improve this check
+		 */
 		byte_stream_copy_to_uint16_little_endian(
 		 &( unencrypted_data[ 0 ] ),
 		 data_size );
@@ -1556,7 +1560,7 @@ int libbde_metadata_read_volume_master_key(
 				goto on_error;
 			}
 			unencrypted_data = (uint8_t *) memory_allocate(
-							unencrypted_data_size );
+			                                unencrypted_data_size );
 
 			if( unencrypted_data == NULL )
 			{
@@ -1644,7 +1648,8 @@ int libbde_metadata_read_volume_master_key(
 				 0 );
 			}
 #endif
-/* TODO improve this check */
+			/* TODO improve this check
+			 */
 			byte_stream_copy_to_uint16_little_endian(
 			 &( unencrypted_data[ 0 ] ),
 			 data_size );
@@ -1814,7 +1819,7 @@ int libbde_metadata_read_volume_master_key(
 				goto on_error;
 			}
 			unencrypted_data = (uint8_t *) memory_allocate(
-							unencrypted_data_size );
+			                                unencrypted_data_size );
 
 			if( unencrypted_data == NULL )
 			{
@@ -1902,7 +1907,8 @@ int libbde_metadata_read_volume_master_key(
 				 0 );
 			}
 #endif
-/* TODO improve this check */
+			/* TODO improve this check
+			 */
 			byte_stream_copy_to_uint16_little_endian(
 			 &( unencrypted_data[ 0 ] ),
 			 data_size );
@@ -2072,7 +2078,7 @@ int libbde_metadata_read_volume_master_key(
 				goto on_error;
 			}
 			unencrypted_data = (uint8_t *) memory_allocate(
-							unencrypted_data_size );
+			                                unencrypted_data_size );
 
 			if( unencrypted_data == NULL )
 			{
@@ -2160,7 +2166,8 @@ int libbde_metadata_read_volume_master_key(
 				 0 );
 			}
 #endif
-/* TODO improve this check */
+			/* TODO improve this check
+			 */
 			byte_stream_copy_to_uint16_little_endian(
 			 &( unencrypted_data[ 0 ] ),
 			 data_size );
@@ -2495,7 +2502,8 @@ int libbde_metadata_read_full_volume_encryption_key(
 		 0 );
 	}
 #endif
-/* TODO improve this check */
+	/* TODO improve this check
+	 */
 	byte_stream_copy_to_uint16_little_endian(
 	 &( unencrypted_data[ 0 ] ),
 	 data_size );

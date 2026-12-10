@@ -288,10 +288,10 @@ int libbde_sector_data_read_file_io_handle(
 		else if( io_handle->version == LIBBDE_VERSION_USED_DISK_SPACE_ONLY )
 		{
 			result = libcdata_range_list_range_is_present(
-				  io_handle->metadata_range_list,
-				  (uint64_t) sector_data_offset,
-				  (uint64_t) sector_data->data_size,
-				  error );
+			          io_handle->metadata_range_list,
+			          (uint64_t) sector_data_offset,
+			          (uint64_t) sector_data->data_size,
+			          error );
 
 			if( result == -1 )
 			{
@@ -401,10 +401,10 @@ int libbde_sector_data_read_file_io_handle(
 	else
 	{
 		result = libcdata_range_list_range_is_present(
-			  io_handle->unencrypted_range_list,
-			  (uint64_t) sector_data_offset,
-			  (uint64_t) sector_data->data_size,
-			  error );
+		          io_handle->unencrypted_range_list,
+		          (uint64_t) sector_data_offset,
+		          (uint64_t) sector_data->data_size,
+		          error );
 
 		if( result == -1 )
 		{

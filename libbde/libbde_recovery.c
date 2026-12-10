@@ -78,8 +78,8 @@ int libbde_utf8_recovery_password_calculate_hash(
 	     utf8_string,
 	     utf8_string_size,
 	     (uint8_t) '-',
- 	     &split_string,
- 	     error ) != 1 )
+	     &split_string,
+	     error ) != 1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -293,8 +293,8 @@ int libbde_utf16_recovery_password_calculate_hash(
 	     utf16_string,
 	     utf16_string_size,
 	     (uint16_t) '-',
- 	     &split_string,
- 	     error ) != 1 )
+	     &split_string,
+	     error ) != 1 )
 	{
 		libcerror_error_set(
 		 error,

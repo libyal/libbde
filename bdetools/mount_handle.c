@@ -1209,10 +1209,20 @@ int mount_handle_open(
 
 				goto on_error;
 			}
-			memory_set(
-			 password,
-			 0,
-			 64 );
+			if( memory_set(
+			     password,
+			     0,
+			     64 ) == NULL )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_MEMORY,
+				 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+				 "%s: unable to clear password.",
+				 function );
+
+				goto on_error;
+			}
 		}
 		fprintf(
 		 stdout,
@@ -1344,7 +1354,8 @@ int mount_handle_close(
 
 			goto on_error;
 		}
-/* TODO remove bde_volume from file system */
+		/* TODO remove bde_volume from file system
+		 */
 
 		if( libbde_volume_close(
 		     bde_volume,

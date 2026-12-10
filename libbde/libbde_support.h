@@ -26,8 +26,8 @@
 #include <types.h>
 
 #include "libbde_extern.h"
-#include "libbde_libcerror.h"
 #include "libbde_libbfio.h"
+#include "libbde_libcerror.h"
 
 #if defined( __cplusplus )
 extern "C" {

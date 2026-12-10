@@ -484,7 +484,7 @@ int libbde_volume_read_startup_key(
      const char *filename,
      libbde_error_t **error );
 
-#if defined( HAVE_WIDE_CHARACTER_TYPE )
+#if defined( LIBBDE_HAVE_WIDE_CHARACTER_TYPE )
 
 /* Reads the startup key from a .BEK file
  * This function needs to be used before one of the open functions
@@ -496,7 +496,7 @@ int libbde_volume_read_startup_key_wide(
      const wchar_t *filename,
      libbde_error_t **error );
 
-#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+#endif /* defined( LIBBDE_HAVE_WIDE_CHARACTER_TYPE ) */
 
 #if defined( LIBBDE_HAVE_BFIO )
 

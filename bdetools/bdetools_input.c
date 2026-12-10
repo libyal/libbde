@@ -40,8 +40,8 @@
 #include <windows.h>
 #endif
 
-#include "bdetools_libcerror.h"
 #include "bdetools_input.h"
+#include "bdetools_libcerror.h"
 
 /* Prompts the user for a password
  * Returns 1 if successful or -1 on error

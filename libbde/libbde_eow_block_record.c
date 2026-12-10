@@ -92,7 +92,12 @@ int libbde_eow_block_record_initialize(
 		 "%s: unable to clear Encrypt-on-Write (EOW) block record.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *eow_block_record );
+
+		*eow_block_record = NULL;
+
+		return( -1 );
 	}
 	if( libcdata_array_initialize(
 	     &( ( *eow_block_record )->ranges_array ),

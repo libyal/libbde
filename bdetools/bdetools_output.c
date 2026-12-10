@@ -28,8 +28,8 @@
 #include "bdetools_libbde.h"
 #include "bdetools_libbfio.h"
 #include "bdetools_libcerror.h"
-#include "bdetools_libcnotify.h"
 #include "bdetools_libclocale.h"
+#include "bdetools_libcnotify.h"
 #include "bdetools_libfdatetime.h"
 #include "bdetools_libuna.h"
 #include "bdetools_output.h"
@@ -131,10 +131,10 @@ void bdetools_output_version_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s\n\n",
-         program,
+	 program,
 	 LIBBDE_VERSION_STRING );
 }
 
@@ -152,10 +152,10 @@ void bdetools_output_version_detailed_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s (libbde %s",
-         program,
+	 program,
 	 LIBBDE_VERSION_STRING,
 	 LIBBDE_VERSION_STRING );
 
@@ -174,7 +174,7 @@ void bdetools_output_version_detailed_fprint(
 	 ", libfdatetime %s",
 	 LIBFDATETIME_VERSION_STRING );
 
-        fprintf(
+	fprintf(
 	 stream,
 	 ")\n\n" );
 }

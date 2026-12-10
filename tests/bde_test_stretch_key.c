@@ -33,6 +33,7 @@
 #include "bde_test_memory.h"
 #include "bde_test_unused.h"
 
+#include "../libbde/libbde_definitions.h"
 #include "../libbde/libbde_stretch_key.h"
 
 #if defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT )
@@ -270,6 +271,321 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libbde_stretch_key_read function
+ * Returns 1 if successful or 0 if not
+ */
+int bde_test_stretch_key_read(
+     void )
+{
+	uint8_t fve_metadata[ 36 ] = {
+		0x24, 0x00,
+		0x00, 0x00,
+		0x03, 0x00,
+		0x00, 0x00,
+		0x00, 0x80, 0x00, 0x00,
+		0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
+		0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10,
+		0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18
+	};
+
+	uint8_t *value_data                     = NULL;
+	libbde_metadata_entry_t *metadata_entry = NULL;
+	libbde_stretch_key_t *stretch_key       = NULL;
+	libcerror_error_t *error                = NULL;
+	int result                              = 0;
+
+	/* Initialize test
+	 */
+	result = libbde_stretch_key_initialize(
+	          &stretch_key,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "stretch_key",
+	 stretch_key );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbde_metadata_entry_initialize(
+	          &metadata_entry,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "metadata_entry",
+	 metadata_entry );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libbde_metadata_entry_read(
+	          metadata_entry,
+	          fve_metadata,
+	          sizeof( fve_metadata ),
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_SSIZE(
+	 "result",
+	 (ssize_t) result,
+	 (ssize_t) sizeof( fve_metadata ) );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	value_data = metadata_entry->value_data;
+
+	result = libbde_stretch_key_read(
+	          stretch_key,
+	          metadata_entry,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	BDE_TEST_ASSERT_EQUAL_UINT32(
+	 "stretch_key->encryption_method",
+	 stretch_key->encryption_method,
+	 0x8000 );
+
+	result = memory_compare(
+	          stretch_key->salt,
+	          &( fve_metadata[ 12 ] ),
+	          16 );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	BDE_TEST_ASSERT_EQUAL_SIZE(
+	 "stretch_key->data_size",
+	 stretch_key->data_size,
+	 (size_t) 8 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "stretch_key->data",
+	 stretch_key->data );
+
+	result = memory_compare(
+	          stretch_key->data,
+	          &( fve_metadata[ 28 ] ),
+	          8 );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test error cases
+	 */
+	result = libbde_stretch_key_read(
+	          NULL,
+	          metadata_entry,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbde_stretch_key_read(
+	          stretch_key,
+	          NULL,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	metadata_entry->value_data = NULL;
+
+	result = libbde_stretch_key_read(
+	          stretch_key,
+	          metadata_entry,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	metadata_entry->value_data = value_data;
+
+	metadata_entry->value_type = LIBBDE_VALUE_TYPE_UNICODE_STRING;
+
+	result = libbde_stretch_key_read(
+	          stretch_key,
+	          metadata_entry,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	metadata_entry->value_type = LIBBDE_VALUE_TYPE_STRETCH_KEY;
+
+	metadata_entry->value_data_size = 19;
+
+	result = libbde_stretch_key_read(
+	          stretch_key,
+	          metadata_entry,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	metadata_entry->value_data_size = sizeof( fve_metadata ) - 8;
+
+#if defined( HAVE_BDE_TEST_MEMORY )
+
+	/* Test libbde_stretch_key_read with memcpy failing
+	 */
+	bde_test_memcpy_attempts_before_fail = 0;
+
+	result = libbde_stretch_key_read(
+	          stretch_key,
+	          metadata_entry,
+	          &error );
+
+	if( bde_test_memcpy_attempts_before_fail != -1 )
+	{
+		bde_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		BDE_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_BDE_TEST_MEMORY ) */
+
+	/* Clean up
+	 */
+	result = libbde_stretch_key_free(
+	          &stretch_key,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "stretch_key",
+	 stretch_key );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbde_metadata_entry_free(
+	          &metadata_entry,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "metadata_entry",
+	 metadata_entry );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( stretch_key != NULL )
+	{
+		libbde_stretch_key_free(
+		 &stretch_key,
+		 NULL );
+	}
+	if( metadata_entry != NULL )
+	{
+		libbde_metadata_entry_free(
+		 &metadata_entry,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT ) */
 
 /* The main program
@@ -297,7 +613,9 @@ int main(
 	 "libbde_stretch_key_free",
 	 bde_test_stretch_key_free );
 
-	/* TODO: add tests for libbde_stretch_key_read */
+	BDE_TEST_RUN(
+	 "libbde_stretch_key_read",
+	 bde_test_stretch_key_read );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT ) */
 
@@ -308,6 +626,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT ) */
+#endif
 }
 

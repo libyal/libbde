@@ -278,6 +278,22 @@ int bde_test_check_volume_signature(
 	libcerror_error_free(
 	 &error );
 
+	result = libbde_check_volume_signature(
+	          "nonexistent_bde_test_file",
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	if( source != NULL )
 	{
 #if defined( HAVE_BDE_TEST_MEMORY )
@@ -388,6 +404,22 @@ int bde_test_check_volume_signature_wide(
 
 	result = libbde_check_volume_signature_wide(
 	          L"",
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbde_check_volume_signature_wide(
+	          L"nonexistent_bde_test_file",
 	          &error );
 
 	BDE_TEST_ASSERT_EQUAL_INT(
@@ -696,6 +728,189 @@ int bde_test_check_volume_signature_file_io_handle(
 	 "error",
 	 error );
 
+	/* Test check volume signature with synthetic BDE signatures
+	 */
+	/* 1. Windows 7 BDE identifier at offset 160 (unopened handle to test auto open/close)
+	 */
+	memory_copy(
+	 &( empty_block[ 160 ] ),
+	 "\x3b\xd6\x67\x49\x29\x2e\xd8\x4a\x83\x99\xf6\xa3\x39\xe3\xd0\x01",
+	 16 );
+
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          empty_block,
+	          512,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbde_check_volume_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* 2. Used disk space only BDE identifier at offset 160
+	 */
+	memory_set(
+	 empty_block,
+	 0,
+	 512 );
+	memory_copy(
+	 &( empty_block[ 160 ] ),
+	 "\x3b\x4d\xa8\x92\x80\xdd\x0e\x4d\x9e\x4e\xb1\xe3\x28\x4e\xae\xd8",
+	 16 );
+
+	result = bde_test_open_file_io_handle(
+	          &file_io_handle,
+	          empty_block,
+	          512,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbde_check_volume_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = bde_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* 3. Windows To Go BDE identifier at offset 424
+	 */
+	memory_set(
+	 empty_block,
+	 0,
+	 512 );
+	memory_copy(
+	 &( empty_block[ 424 ] ),
+	 "\x3b\xd6\x67\x49\x29\x2e\xd8\x4a\x83\x99\xf6\xa3\x39\xe3\xd0\x01",
+	 16 );
+
+	result = bde_test_open_file_io_handle(
+	          &file_io_handle,
+	          empty_block,
+	          512,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbde_check_volume_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = bde_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* 4. Windows Vista -FVE-FS- signature at offset 3
+	 */
+	memory_set(
+	 empty_block,
+	 0,
+	 512 );
+	memory_copy(
+	 &( empty_block[ 3 ] ),
+	 "-FVE-FS-",
+	 8 );
+
+	result = bde_test_open_file_io_handle(
+	          &file_io_handle,
+	          empty_block,
+	          512,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbde_check_volume_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = bde_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
 	return( 1 );
 
 on_error:
@@ -780,9 +995,9 @@ int main(
 		 result,
 		 1 );
 
-	        BDE_TEST_ASSERT_IS_NULL(
-	         "error",
-	         error );
+		BDE_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
 	}
 	BDE_TEST_RUN(
 	 "libbde_get_version",
@@ -801,8 +1016,7 @@ int main(
 	 bde_test_set_codepage );
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
-	if( ( source != NULL )
-	 && ( volume_offset == 0 ) )
+	if( volume_offset == 0 )
 	{
 		BDE_TEST_RUN_WITH_ARGS(
 		 "libbde_check_volume_signature",

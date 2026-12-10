@@ -93,7 +93,12 @@ int libbde_aes_ccm_encrypted_key_initialize(
 		 "%s: unable to clear AES-CCM encrypted key.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *aes_ccm_encrypted_key );
+
+		*aes_ccm_encrypted_key = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -274,7 +279,7 @@ int libbde_aes_ccm_encrypted_key_read(
 	}
 	if( memory_copy(
 	     aes_ccm_encrypted_key->tag,
-	     value_data,
+	     &( value_data[ 12 ] ),
 	     16 ) == NULL )
 	{
 		libcerror_error_set(

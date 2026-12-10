@@ -70,9 +70,9 @@ DISTCLEANFILES = \
 	config.log \
 	libbde.pc \
 	libbde.spec \
+	po/Makevars \
 	Makefile \
-	Makefile.in \
-	po/Makevars
+	Makefile.in
 
 pkgconfigdir = $(libdir)/pkgconfig
 

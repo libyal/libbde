@@ -90,7 +90,12 @@ int libbde_eow_block_map_initialize(
 		 "%s: unable to clear Encrypt-on-Write (EOW) block map.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *eow_block_map );
+
+		*eow_block_map = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

@@ -63,7 +63,7 @@ int libbde_ntfs_volume_header_initialize(
 		return( -1 );
 	}
 	*ntfs_volume_header = memory_allocate_structure(
-	                  libbde_ntfs_volume_header_t );
+	                       libbde_ntfs_volume_header_t );
 
 	if( *ntfs_volume_header == NULL )
 	{
@@ -88,7 +88,12 @@ int libbde_ntfs_volume_header_initialize(
 		 "%s: unable to clear NTFS volume header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *ntfs_volume_header );
+
+		*ntfs_volume_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

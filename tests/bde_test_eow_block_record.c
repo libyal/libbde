@@ -99,7 +99,7 @@ int bde_test_eow_block_record_initialize(
 	 */
 	result = libbde_eow_block_record_initialize(
 	          &eow_block_record,
-		  512,
+	          512,
 	          &error );
 
 	BDE_TEST_ASSERT_EQUAL_INT(
@@ -136,7 +136,7 @@ int bde_test_eow_block_record_initialize(
 	 */
 	result = libbde_eow_block_record_initialize(
 	          NULL,
-		  512,
+	          512,
 	          &error );
 
 	BDE_TEST_ASSERT_EQUAL_INT(
@@ -155,7 +155,7 @@ int bde_test_eow_block_record_initialize(
 
 	result = libbde_eow_block_record_initialize(
 	          &eow_block_record,
-		  512,
+	          512,
 	          &error );
 
 	eow_block_record = NULL;
@@ -851,6 +851,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT ) */
+#endif
 }
 
