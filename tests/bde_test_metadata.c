@@ -269,12 +269,13 @@ size_t bde_test_metadata_build_block(
 	 32 );
 	nested_offset += 44;
 
-	nested_offset += bde_test_metadata_write_aes_ccm_entry(
-	                  &( entries[ nested_offset ] ),
-	                  0x0000,
-	                  nonce,
-	                  clear_encrypted_vmk,
-	                  44 );
+	bde_test_metadata_write_aes_ccm_entry(
+	 &( entries[ nested_offset ] ),
+	 0x0000,
+	 nonce,
+	 clear_encrypted_vmk,
+	 44 );
+
 	entry_offset += entry_size;
 
 	/* 2. Startup key VMK: 8 + 28 + 80 = 116 bytes

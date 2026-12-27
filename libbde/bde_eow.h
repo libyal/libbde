@@ -1,5 +1,5 @@
 /*
- * The BitLocker (BVE) Encrypt-on-Write (EOW) definitions
+ * The BitLocker (BDE) Encrypt-on-Write (EOW) definitions
  *
  * Copyright (C) 2011-2026, Joachim Metz <joachim.metz@gmail.com>
  *

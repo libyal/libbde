@@ -43,7 +43,7 @@ int libbde_password_keep_initialize(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid pasword keep.",
+		 "%s: invalid password keep.",
 		 function );
 
 		return( -1 );
@@ -54,7 +54,7 @@ int libbde_password_keep_initialize(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
-		 "%s: invalid pasword keep value already set.",
+		 "%s: invalid password keep value already set.",
 		 function );
 
 		return( -1 );
@@ -68,7 +68,7 @@ int libbde_password_keep_initialize(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_MEMORY,
 		 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
-		 "%s: unable to create pasword keep.",
+		 "%s: unable to create password keep.",
 		 function );
 
 		goto on_error;
@@ -82,7 +82,7 @@ int libbde_password_keep_initialize(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_MEMORY,
 		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
-		 "%s: unable to clear pasword keep.",
+		 "%s: unable to clear password keep.",
 		 function );
 
 		memory_free(
@@ -121,7 +121,7 @@ int libbde_password_keep_free(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid pasword keep.",
+		 "%s: invalid password keep.",
 		 function );
 
 		return( -1 );

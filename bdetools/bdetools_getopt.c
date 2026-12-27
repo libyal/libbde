@@ -207,6 +207,15 @@ void bdetools_getopt_wrapped_fprint(
 	{
 		return;
 	}
+	if( maximum_line_length <= 0 )
+	{
+		return;
+	}
+	if( ( start_line_index < 0 )
+	 || ( start_line_index >= maximum_line_length ) )
+	{
+		return;
+	}
 	if( text == NULL )
 	{
 		return;
@@ -234,6 +243,10 @@ void bdetools_getopt_wrapped_fprint(
 			{
 				word_offset = text_length;
 
+				break;
+			}
+			if( word_offset <= line_offset )
+			{
 				break;
 			}
 			next_word_offset++;
@@ -516,6 +529,7 @@ void bdetools_getopt_usage_fprint(
 }
 
 /* Determines the getopt options string
+ * Returns 1 if successful or -1 on error
  */
 int bdetools_getopt_get_options_string(
      const bdetools_option_t *options,
@@ -523,9 +537,9 @@ int bdetools_getopt_get_options_string(
      system_character_t *options_string,
      size_t options_string_size )
 {
-	const bdetools_option_t *option  = NULL;
-	size_t options_string_index      = 0;
-	int option_index                 = 0;
+	const bdetools_option_t *option = NULL;
+	size_t options_string_index     = 0;
+	int option_index                = 0;
 
 	if( options == NULL )
 	{

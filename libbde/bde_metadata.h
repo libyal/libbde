@@ -1,5 +1,5 @@
 /*
- * The BitLocker (BVE) metadata definition
+ * The BitLocker (BDE) metadata definition
  *
  * Copyright (C) 2011-2026, Joachim Metz <joachim.metz@gmail.com>
  *
@@ -278,7 +278,7 @@ typedef struct bde_metadata_entry_volume_master_key_header bde_metadata_entry_vo
 
 struct bde_metadata_entry_volume_master_key_header
 {
-	/* The identfier
+	/* The identifier
 	 * Consists of 16 bytes
 	 * Contains a GUID
 	 */
@@ -305,7 +305,7 @@ typedef struct bde_metadata_entry_external_key_header bde_metadata_entry_externa
 
 struct bde_metadata_entry_external_key_header
 {
-	/* The identfier
+	/* The identifier
 	 * Consists of 16 bytes
 	 * Contains a GUID
 	 */

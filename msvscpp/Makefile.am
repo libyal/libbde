@@ -1,5 +1,6 @@
 MSVSCPP_FILES = \
 	bde_test_aes_ccm_encrypted_key/bde_test_aes_ccm_encrypted_key.vcproj \
+	bde_test_debug/bde_test_debug.vcproj \
 	bde_test_diffuser/bde_test_diffuser.vcproj \
 	bde_test_encryption_context/bde_test_encryption_context.vcproj \
 	bde_test_eow_block_map/bde_test_eow_block_map.vcproj \
@@ -15,6 +16,7 @@ MSVSCPP_FILES = \
 	bde_test_metadata_entry/bde_test_metadata_entry.vcproj \
 	bde_test_metadata_header/bde_test_metadata_header.vcproj \
 	bde_test_notify/bde_test_notify.vcproj \
+	bde_test_ntfs_volume_header/bde_test_ntfs_volume_header.vcproj \
 	bde_test_password/bde_test_password.vcproj \
 	bde_test_password_keep/bde_test_password_keep.vcproj \
 	bde_test_recovery/bde_test_recovery.vcproj \
