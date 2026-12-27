@@ -2446,6 +2446,7 @@ int bde_test_volume_read_buffer_at_offset(
      libbde_volume_t *volume )
 {
 	uint8_t buffer[ BDE_TEST_VOLUME_READ_BUFFER_SIZE ];
+	uint8_t unaligned_buffer[ 2040 ];
 
 	libcerror_error_t *error = NULL;
 	time_t timestamp         = 0;
@@ -2499,6 +2500,37 @@ int bde_test_volume_read_buffer_at_offset(
 	BDE_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	if( size >= BDE_TEST_VOLUME_READ_BUFFER_SIZE )
+	{
+		/* Read across sector boundaries starting at an unaligned offset
+		 */
+		read_count = libbde_volume_read_buffer_at_offset(
+		              volume,
+		              unaligned_buffer,
+		              2040,
+		              8,
+		              &error );
+
+		BDE_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) 2040 );
+
+		BDE_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = memory_compare(
+		          unaligned_buffer,
+		          &( buffer[ 8 ] ),
+		          2040 );
+
+		BDE_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+	}
 
 	if( size > 8 )
 	{
@@ -5239,6 +5271,8 @@ int bde_test_volume_synthetic_scenarios(
 	uint8_t fvek[ 32 ];
 	uint8_t bek_data[ 256 ];
 	uint8_t read_buffer[ 512 ];
+	uint8_t aligned_buffer[ 2048 ];
+	uint8_t unaligned_buffer[ 2040 ];
 
 	uint8_t *volume_data             = NULL;
 	libbde_volume_t *volume          = NULL;
@@ -5738,6 +5772,50 @@ int bde_test_volume_synthetic_scenarios(
 
 	/* Read from encrypted range, unencrypted EOW range, and EOW metadata range
 	 */
+	read_count = libbde_volume_read_buffer_at_offset(
+	              volume,
+	              aligned_buffer,
+	              2048,
+	              16384,
+	              &error );
+
+	BDE_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2048 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Read across sector boundaries starting at an unaligned offset
+	 */
+	read_count = libbde_volume_read_buffer_at_offset(
+	              volume,
+	              unaligned_buffer,
+	              2040,
+	              16392,
+	              &error );
+
+	BDE_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2040 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          unaligned_buffer,
+	          &( aligned_buffer[ 8 ] ),
+	          2040 );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
 	read_count = libbde_volume_read_buffer_at_offset(
 	              volume,
 	              read_buffer,

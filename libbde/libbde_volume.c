@@ -2889,7 +2889,7 @@ ssize_t libbde_internal_volume_read_buffer_from_file_io_handle(
 		buffer_offset         += read_size;
 		remaining_buffer_size -= read_size;
 		sector_data_offset     = 0;
-		sector_file_offset    += read_size;
+		sector_file_offset    += internal_volume->io_handle->bytes_per_sector;
 
 		if( internal_volume->io_handle->abort != 0 )
 		{

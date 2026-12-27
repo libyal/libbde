@@ -519,6 +519,12 @@ class VolumeTypeTests(unittest.TestCase):
         self.assertIsNotNone(data)
         self.assertEqual(len(data), min(size, 4096))
 
+        if size >= 4096:
+            unaligned_data = bde_volume.read_buffer_at_offset(2040, 8)
+
+            self.assertIsNotNone(unaligned_data)
+            self.assertEqual(unaligned_data, data[8:2048])
+
         if size > 8:
             # Read buffer on size boundary.
             data = bde_volume.read_buffer_at_offset(4096, size - 8)
