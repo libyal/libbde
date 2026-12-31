@@ -21,6 +21,8 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <narrow_string.h>
+#include <system_string.h>
 #include <types.h>
 
 #include <stdio.h>
@@ -72,6 +74,262 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the bdetools_output_copyright_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int bde_test_tools_output_copyright_fprint(
+     void )
+{
+	char buffer[ 512 ];
+
+	FILE *file_stream = NULL;
+	size_t read_count = 0;
+	int result        = 0;
+
+	/* Test error cases
+	 */
+	bdetools_output_copyright_fprint(
+	 NULL );
+
+	/* Test printing the copyright information
+	 */
+	file_stream = file_stream_open(
+	               _SYSTEM_STRING( "bde_test_tools_output.log" ),
+	               FILE_STREAM_OPEN_WRITE );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	bdetools_output_copyright_fprint(
+	 file_stream );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	file_stream = file_stream_open(
+	               _SYSTEM_STRING( "bde_test_tools_output.log" ),
+	               FILE_STREAM_OPEN_READ );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	read_count = file_stream_read(
+	              file_stream,
+	              buffer,
+	              sizeof( buffer ) );
+
+	BDE_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	remove(
+	 "bde_test_tools_output.log" );
+
+	return( 1 );
+
+on_error:
+	if( file_stream != NULL )
+	{
+		file_stream_close(
+		 file_stream );
+	}
+	remove(
+	 "bde_test_tools_output.log" );
+
+	return( 0 );
+}
+
+/* Tests the bdetools_output_version_fprint and bdetools_output_version_detailed_fprint functions
+ * Returns 1 if successful or 0 if not
+ */
+int bde_test_tools_output_version_fprint(
+     void )
+{
+	char buffer[ 512 ];
+
+	FILE *file_stream = NULL;
+	size_t read_count = 0;
+	int result        = 0;
+
+	/* Test error cases
+	 */
+	bdetools_output_version_fprint(
+	 NULL,
+	 "bdetest" );
+
+	bdetools_output_version_fprint(
+	 stdout,
+	 NULL );
+
+	bdetools_output_version_detailed_fprint(
+	 NULL,
+	 "bdetest" );
+
+	bdetools_output_version_detailed_fprint(
+	 stdout,
+	 NULL );
+
+	/* Test printing the version information
+	 */
+	file_stream = file_stream_open(
+	               _SYSTEM_STRING( "bde_test_tools_output.log" ),
+	               FILE_STREAM_OPEN_WRITE );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	bdetools_output_version_fprint(
+	 file_stream,
+	 "bdetest" );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	file_stream = file_stream_open(
+	               _SYSTEM_STRING( "bde_test_tools_output.log" ),
+	               FILE_STREAM_OPEN_READ );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	read_count = file_stream_read(
+	              file_stream,
+	              buffer,
+	              sizeof( buffer ) );
+
+	BDE_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	result = narrow_string_compare(
+	          buffer,
+	          "bdetest",
+	          7 );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test printing the detailed version information
+	 */
+	file_stream = file_stream_open(
+	               _SYSTEM_STRING( "bde_test_tools_output.log" ),
+	               FILE_STREAM_OPEN_WRITE );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	bdetools_output_version_detailed_fprint(
+	 file_stream,
+	 "bdetest" );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	file_stream = file_stream_open(
+	               _SYSTEM_STRING( "bde_test_tools_output.log" ),
+	               FILE_STREAM_OPEN_READ );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	read_count = file_stream_read(
+	              file_stream,
+	              buffer,
+	              sizeof( buffer ) );
+
+	BDE_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	result = narrow_string_compare(
+	          buffer,
+	          "bdetest",
+	          7 );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	remove(
+	 "bde_test_tools_output.log" );
+
+	return( 1 );
+
+on_error:
+	if( file_stream != NULL )
+	{
+		file_stream_close(
+		 file_stream );
+	}
+	remove(
+	 "bde_test_tools_output.log" );
+
+	return( 0 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -89,20 +347,18 @@ int main(
 
 	BDE_TEST_RUN(
 	 "bdetools_output_initialize",
-	 bde_test_tools_output_initialize )
+	 bde_test_tools_output_initialize );
 
-	/* TODO add tests for bdetools_output_copyright_fprint
-	 */
+	BDE_TEST_RUN(
+	 "bdetools_output_copyright_fprint",
+	 bde_test_tools_output_copyright_fprint );
 
-	/* TODO add tests for bdetools_output_version_fprint
-	 */
-
-	/* TODO add tests for bdetools_output_version_detailed_fprint
-	 */
+	BDE_TEST_RUN(
+	 "bdetools_output_version_fprint",
+	 bde_test_tools_output_version_fprint );
 
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-

@@ -320,6 +320,8 @@ int bde_test_volume_header_read_data(
 
 	libbde_volume_header_t *volume_header = NULL;
 	libcerror_error_t *error              = NULL;
+	void *memcpy_result                   = NULL;
+	void *memset_result                   = NULL;
 	int result                            = 0;
 
 	/* Initialize test
@@ -365,15 +367,23 @@ int bde_test_volume_header_read_data(
 
 	/* Test regular cases: Used disk space only
 	 */
-	memory_copy(
-	 header_data,
-	 bde_test_volume_header_data1,
-	 512 );
+	memcpy_result = memory_copy(
+	                 header_data,
+	                 bde_test_volume_header_data1,
+	                 512 );
 
-	memory_copy(
-	 &( header_data[ 160 ] ),
-	 bde_identifier_used_disk_space_only,
-	 16 );
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
+	memcpy_result = memory_copy(
+	                 &( header_data[ 160 ] ),
+	                 bde_identifier_used_disk_space_only,
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libbde_volume_header_read_data(
 	          volume_header,
@@ -397,20 +407,32 @@ int bde_test_volume_header_read_data(
 
 	/* Test regular cases: BitLocker To Go
 	 */
-	memory_copy(
-	 header_data,
-	 bde_test_volume_header_data1,
-	 512 );
+	memcpy_result = memory_copy(
+	                 header_data,
+	                 bde_test_volume_header_data1,
+	                 512 );
 
-	memory_set(
-	 &( header_data[ 160 ] ),
-	 0,
-	 16 );
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
-	memory_copy(
-	 &( header_data[ 424 ] ),
-	 bde_identifier,
-	 16 );
+	memset_result = memory_set(
+	                 &( header_data[ 160 ] ),
+	                 0,
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memcpy_result = memory_copy(
+	                 &( header_data[ 424 ] ),
+	                 bde_identifier,
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	byte_stream_copy_from_uint64_little_endian(
 	 &( header_data[ 440 ] ),
@@ -444,18 +466,27 @@ int bde_test_volume_header_read_data(
 
 	/* Test regular cases: Windows Vista
 	 */
-	memory_set(
-	 header_data,
-	 0,
-	 512 );
+	memset_result = memory_set(
+	                 header_data,
+	                 0,
+	                 512 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	header_data[ 0 ] = 0xeb;
 	header_data[ 1 ] = 0x52;
 	header_data[ 2 ] = 0x90;
-	memory_copy(
-	 &( header_data[ 3 ] ),
-	 bde_signature,
-	 8 );
+	memcpy_result = memory_copy(
+	                 &( header_data[ 3 ] ),
+	                 bde_signature,
+	                 8 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	byte_stream_copy_from_uint16_little_endian(
 	 &( header_data[ 11 ] ),
 	 512 );
@@ -568,10 +599,14 @@ int bde_test_volume_header_read_data(
 
 	/* Test error case: invalid signature
 	 */
-	memory_set(
-	 header_data,
-	 0,
-	 512 );
+	memset_result = memory_set(
+	                 header_data,
+	                 0,
+	                 512 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libbde_volume_header_read_data(
 	          volume_header,
@@ -593,10 +628,15 @@ int bde_test_volume_header_read_data(
 
 	/* Test error case: Vista invalid bytes per sector
 	 */
-	memory_copy(
-	 &( header_data[ 3 ] ),
-	 bde_signature,
-	 8 );
+	memcpy_result = memory_copy(
+	                 &( header_data[ 3 ] ),
+	                 bde_signature,
+	                 8 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	byte_stream_copy_from_uint16_little_endian(
 	 &( header_data[ 11 ] ),
 	 123 );
@@ -671,10 +711,15 @@ int bde_test_volume_header_read_data(
 
 	/* Test error cases: Win7 metadata offsets > INT64_MAX
 	 */
-	memory_copy(
-	 header_data,
-	 bde_test_volume_header_data1,
-	 512 );
+	memcpy_result = memory_copy(
+	                 header_data,
+	                 bde_test_volume_header_data1,
+	                 512 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	byte_stream_copy_from_uint64_little_endian(
 	 &( header_data[ 176 ] ),
 	 UINT64_MAX );
@@ -697,10 +742,15 @@ int bde_test_volume_header_read_data(
 	libcerror_error_free(
 	 &error );
 
-	memory_copy(
-	 header_data,
-	 bde_test_volume_header_data1,
-	 512 );
+	memcpy_result = memory_copy(
+	                 header_data,
+	                 bde_test_volume_header_data1,
+	                 512 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	byte_stream_copy_from_uint64_little_endian(
 	 &( header_data[ 184 ] ),
 	 UINT64_MAX );
@@ -723,10 +773,15 @@ int bde_test_volume_header_read_data(
 	libcerror_error_free(
 	 &error );
 
-	memory_copy(
-	 header_data,
-	 bde_test_volume_header_data1,
-	 512 );
+	memcpy_result = memory_copy(
+	                 header_data,
+	                 bde_test_volume_header_data1,
+	                 512 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	byte_stream_copy_from_uint64_little_endian(
 	 &( header_data[ 192 ] ),
 	 UINT64_MAX );

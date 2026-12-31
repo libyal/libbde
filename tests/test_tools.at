@@ -240,10 +240,140 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_TOOLS_TESTS],
-  [tools_info_handle tools_output tools_signal])
+  [tools_byte_size_string tools_getopt tools_info_handle tools_input tools_mount_file_entry tools_mount_file_system tools_mount_handle tools_output tools_signal])
 
 RUN_TEST_BDETOOL_AND_COMPARE_STDOUT(
   [bdeinfo],
   [bdeinfo],
   [-u],
   test_inputs_bdeinfo)
+
+AT_SETUP([bdeinfo with option: -h])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bdetools_binary bdeinfo -h],
+  [0],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([bdeinfo with option: -V])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bdetools_binary bdeinfo -V],
+  [0],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([bdeinfo with option: -Z])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bdetools_binary bdeinfo -Z],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([bdeinfo without input])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bdetools_binary bdeinfo],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([bdeinfo with nonexistent input])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bdetools_binary bdeinfo -u -v -o 0 -p pass -r 000000-000000-000000-000000-000000-000000-000000-000000 -k 00112233445566778899aabbccddeeff -s nonexistent.bek nonexistent.raw],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([bdemount with option: -h])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bdetools_binary bdemount -h],
+  [0],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([bdemount with option: -V])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bdetools_binary bdemount -V],
+  [0],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([bdemount with option: -Z])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bdetools_binary bdemount -Z],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([bdemount without input])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bdetools_binary bdemount],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([bdemount with nonexistent input])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bdetools_binary bdemount -u -v -o 0 -p pass -r 000000-000000-000000-000000-000000-000000-000000-000000 -k 00112233445566778899aabbccddeeff -s nonexistent.bek nonexistent.raw mountpoint],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP

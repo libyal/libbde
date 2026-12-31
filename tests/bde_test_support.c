@@ -490,6 +490,7 @@ int bde_test_check_volume_signature_file_io_handle(
 	libbfio_handle_t *file_io_handle = NULL;
 	libcerror_error_t *error         = NULL;
 	void *memset_result              = NULL;
+	void *memcpy_result              = NULL;
 	size_t source_length             = 0;
 	int result                       = 0;
 
@@ -732,10 +733,14 @@ int bde_test_check_volume_signature_file_io_handle(
 	 */
 	/* 1. Windows 7 BDE identifier at offset 160 (unopened handle to test auto open/close)
 	 */
-	memory_copy(
-	 &( empty_block[ 160 ] ),
-	 "\x3b\xd6\x67\x49\x29\x2e\xd8\x4a\x83\x99\xf6\xa3\x39\xe3\xd0\x01",
-	 16 );
+	memcpy_result = memory_copy(
+	                 &( empty_block[ 160 ] ),
+	                 "\x3b\xd6\x67\x49\x29\x2e\xd8\x4a\x83\x99\xf6\xa3\x39\xe3\xd0\x01",
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libbfio_memory_range_initialize(
 	          &file_io_handle,
@@ -781,14 +786,23 @@ int bde_test_check_volume_signature_file_io_handle(
 
 	/* 2. Used disk space only BDE identifier at offset 160
 	 */
-	memory_set(
-	 empty_block,
-	 0,
-	 512 );
-	memory_copy(
-	 &( empty_block[ 160 ] ),
-	 "\x3b\x4d\xa8\x92\x80\xdd\x0e\x4d\x9e\x4e\xb1\xe3\x28\x4e\xae\xd8",
-	 16 );
+	memset_result = memory_set(
+	                 empty_block,
+	                 0,
+	                 512 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memcpy_result = memory_copy(
+	                 &( empty_block[ 160 ] ),
+	                 "\x3b\x4d\xa8\x92\x80\xdd\x0e\x4d\x9e\x4e\xb1\xe3\x28\x4e\xae\xd8",
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = bde_test_open_file_io_handle(
 	          &file_io_handle,
@@ -825,14 +839,23 @@ int bde_test_check_volume_signature_file_io_handle(
 
 	/* 3. Windows To Go BDE identifier at offset 424
 	 */
-	memory_set(
-	 empty_block,
-	 0,
-	 512 );
-	memory_copy(
-	 &( empty_block[ 424 ] ),
-	 "\x3b\xd6\x67\x49\x29\x2e\xd8\x4a\x83\x99\xf6\xa3\x39\xe3\xd0\x01",
-	 16 );
+	memset_result = memory_set(
+	                 empty_block,
+	                 0,
+	                 512 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memcpy_result = memory_copy(
+	                 &( empty_block[ 424 ] ),
+	                 "\x3b\xd6\x67\x49\x29\x2e\xd8\x4a\x83\x99\xf6\xa3\x39\xe3\xd0\x01",
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = bde_test_open_file_io_handle(
 	          &file_io_handle,
@@ -869,14 +892,23 @@ int bde_test_check_volume_signature_file_io_handle(
 
 	/* 4. Windows Vista -FVE-FS- signature at offset 3
 	 */
-	memory_set(
-	 empty_block,
-	 0,
-	 512 );
-	memory_copy(
-	 &( empty_block[ 3 ] ),
-	 "-FVE-FS-",
-	 8 );
+	memset_result = memory_set(
+	                 empty_block,
+	                 0,
+	                 512 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memcpy_result = memory_copy(
+	                 &( empty_block[ 3 ] ),
+	                 "-FVE-FS-",
+	                 8 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = bde_test_open_file_io_handle(
 	          &file_io_handle,

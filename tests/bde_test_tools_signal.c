@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "bde_test_function_hooks.h"
 #include "bde_test_libcerror.h"
 #include "bde_test_macros.h"
 #include "bde_test_unused.h"
@@ -124,6 +125,35 @@ int bde_test_tools_signal_attach(
 	libcerror_error_free(
 	 &error );
 
+#if !defined( WINAPI ) && defined( BDE_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	bde_test_signal_attempts_before_fail = 0;
+
+	result = bdetools_signal_attach(
+	          bde_test_tools_signal_handler_function,
+	          &error );
+
+	if( bde_test_signal_attempts_before_fail != -1 )
+	{
+		bde_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		BDE_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* !defined( WINAPI ) && defined( BDE_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -157,6 +187,47 @@ int bde_test_tools_signal_detach(
 	BDE_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+#if !defined( WINAPI ) && defined( BDE_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	bde_test_signal_attempts_before_fail = 0;
+
+	result = bdetools_signal_detach(
+	          &error );
+
+	if( bde_test_signal_attempts_before_fail != -1 )
+	{
+		bde_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		BDE_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Restore the default signal handler
+	 */
+	result = bdetools_signal_detach(
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* !defined( WINAPI ) && defined( BDE_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 

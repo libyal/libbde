@@ -4020,18 +4020,33 @@ int bde_test_volume_set_keys(
 	uint8_t fvek[ 64 ];
 	uint8_t tweak[ 32 ];
 
-	libbde_volume_t *volume  = NULL;
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	libbde_volume_t *volume         = NULL;
+	libcerror_error_t *error        = NULL;
+	void *memset_result             = NULL;
+	int result                      = 0;
 
-	memory_set(
-	 fvek,
-	 0x11,
-	 64 );
-	memory_set(
-	 tweak,
-	 0x22,
-	 32 );
+#if defined( HAVE_BDE_TEST_MEMORY )
+	int number_of_memcpy_fail_tests = 2;
+	int test_number                 = 0;
+#endif
+
+	memset_result = memory_set(
+	                 fvek,
+	                 0x11,
+	                 64 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 tweak,
+	                 0x22,
+	                 32 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libbde_volume_initialize(
 	          &volume,
@@ -4209,6 +4224,44 @@ int bde_test_volume_set_keys(
 
 	libcerror_error_free(
 	 &error );
+
+#if defined( HAVE_BDE_TEST_MEMORY )
+	for( test_number = 0;
+	     test_number < number_of_memcpy_fail_tests;
+	     test_number++ )
+	{
+		/* Test libbde_volume_set_keys with memcpy failing
+		 */
+		bde_test_memcpy_attempts_before_fail = test_number;
+
+		result = libbde_volume_set_keys(
+		          volume,
+		          fvek,
+		          32,
+		          tweak,
+		          32,
+		          &error );
+
+		if( bde_test_memcpy_attempts_before_fail != -1 )
+		{
+			bde_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			BDE_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			BDE_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_BDE_TEST_MEMORY ) */
 
 	result = libbde_volume_free(
 	          &volume,
@@ -4614,10 +4667,13 @@ size_t bde_test_volume_build_bek_data(
 	uint32_t metadata_size = 0;
 	size_t entry_offset    = 0;
 
-	memory_set(
-	 bek_data,
-	 0,
-	 256 );
+	if( memory_set(
+	     bek_data,
+	     0,
+	     256 ) == NULL )
+	{
+		return( 0 );
+	}
 
 	/* Startup key entry: 8 + 24 + 44 = 76 bytes, plus 8-byte empty terminator = 84 bytes
 	 */
@@ -4628,10 +4684,13 @@ size_t bde_test_volume_build_bek_data(
 	 LIBBDE_ENTRY_TYPE_STARTUP_KEY,
 	 LIBBDE_VALUE_TYPE_EXTERNAL_KEY,
 	 1 );
-	memory_copy(
-	 &( bek_data[ entry_offset + 8 ] ),
-	 startup_key_identifier,
-	 16 );
+	if( memory_copy(
+	     &( bek_data[ entry_offset + 8 ] ),
+	     startup_key_identifier,
+	     16 ) == NULL )
+	{
+		return( 0 );
+	}
 	bde_test_volume_write_entry_header(
 	 &( bek_data[ entry_offset + 8 + 24 ] ),
 	 44,
@@ -4641,10 +4700,13 @@ size_t bde_test_volume_build_bek_data(
 	byte_stream_copy_from_uint32_little_endian(
 	 &( bek_data[ entry_offset + 8 + 24 + 8 ] ),
 	 LIBBDE_ENCRYPTION_METHOD_AES_256_CBC );
-	memory_copy(
-	 &( bek_data[ entry_offset + 8 + 24 + 12 ] ),
-	 startup_key,
-	 32 );
+	if( memory_copy(
+	     &( bek_data[ entry_offset + 8 + 24 + 12 ] ),
+	     startup_key,
+	     32 ) == NULL )
+	{
+		return( 0 );
+	}
 
 	metadata_size = 48 + 76 + 8;
 	byte_stream_copy_from_uint32_little_endian(
@@ -4708,54 +4770,78 @@ int bde_test_volume_build_synthetic_volume(
 	{
 		return( -1 );
 	}
-	memory_set(
-	 volume_data,
-	 0,
-	 volume_data_size );
-	memory_set(
-	 clear_key,
-	 0x31,
-	 32 );
-	memory_set(
-	 vmk,
-	 0x42,
-	 32 );
-	memory_set(
-	 nonce,
-	 0x53,
-	 12 );
+	if( memory_set(
+	     volume_data,
+	     0,
+	     volume_data_size ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_set(
+	     clear_key,
+	     0x31,
+	     32 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_set(
+	     vmk,
+	     0x42,
+	     32 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_set(
+	     nonce,
+	     0x53,
+	     12 ) == NULL )
+	{
+		goto on_error;
+	}
 
 	/* Prepare VMK and FVEK (AES-128-XTS uses 32-byte FVEK, payload 0x2c)
 	 */
-	memory_set(
-	 vmk_plaintext,
-	 0,
-	 44 );
+	if( memory_set(
+	     vmk_plaintext,
+	     0,
+	     44 ) == NULL )
+	{
+		goto on_error;
+	}
 	byte_stream_copy_from_uint16_little_endian(
 	 &( vmk_plaintext[ 0 ] ),
 	 0x002c );
 	byte_stream_copy_from_uint16_little_endian(
 	 &( vmk_plaintext[ 4 ] ),
 	 0x0001 );
-	memory_copy(
-	 &( vmk_plaintext[ 12 ] ),
-	 vmk,
-	 32 );
+	if( memory_copy(
+	     &( vmk_plaintext[ 12 ] ),
+	     vmk,
+	     32 ) == NULL )
+	{
+		goto on_error;
+	}
 
-	memory_set(
-	 fvek_plaintext,
-	 0,
-	 44 );
+	if( memory_set(
+	     fvek_plaintext,
+	     0,
+	     44 ) == NULL )
+	{
+		goto on_error;
+	}
 	byte_stream_copy_from_uint16_little_endian(
 	 &( fvek_plaintext[ 0 ] ),
 	 0x002c );
 	byte_stream_copy_from_uint16_little_endian(
 	 &( fvek_plaintext[ 4 ] ),
 	 0x0001 );
-	memory_copy(
-	 &( fvek_plaintext[ 12 ] ),
-	 fvek_out,
-	 32 );
+	if( memory_copy(
+	     &( fvek_plaintext[ 12 ] ),
+	     fvek_out,
+	     32 ) == NULL )
+	{
+		goto on_error;
+	}
 
 	if( bde_test_volume_encrypt_aes_ccm(
 	     clear_key,
@@ -4789,10 +4875,13 @@ int bde_test_volume_build_synthetic_volume(
 	}
 	/* 1. Volume header at offset 0 (512 bytes)
 	 */
-	memory_copy(
-	 &( volume_data[ 3 ] ),
-	 "-FVE-FS-",
-	 8 );
+	if( memory_copy(
+	     &( volume_data[ 3 ] ),
+	     "-FVE-FS-",
+	     8 ) == NULL )
+	{
+		goto on_error;
+	}
 	byte_stream_copy_from_uint16_little_endian(
 	 &( volume_data[ 11 ] ),
 	 512 );
@@ -4800,17 +4889,23 @@ int bde_test_volume_build_synthetic_volume(
 	volume_data[ 21 ] = 0xf8;
 	if( is_eow != 0 )
 	{
-		memory_copy(
-		 &( volume_data[ 160 ] ),
-		 "\x3b\x4d\xa8\x92\x80\xdd\x0e\x4d\x9e\x4e\xb1\xe3\x28\x4e\xae\xd8",
-		 16 );
+		if( memory_copy(
+		     &( volume_data[ 160 ] ),
+		     "\x3b\x4d\xa8\x92\x80\xdd\x0e\x4d\x9e\x4e\xb1\xe3\x28\x4e\xae\xd8",
+		     16 ) == NULL )
+		{
+			goto on_error;
+		}
 	}
 	else
 	{
-		memory_copy(
-		 &( volume_data[ 160 ] ),
-		 "\x3b\xd6\x67\x49\x29\x2e\xd8\x4a\x83\x99\xf6\xa3\x39\xe3\xd0\x01",
-		 16 );
+		if( memory_copy(
+		     &( volume_data[ 160 ] ),
+		     "\x3b\xd6\x67\x49\x29\x2e\xd8\x4a\x83\x99\xf6\xa3\x39\xe3\xd0\x01",
+		     16 ) == NULL )
+		{
+			goto on_error;
+		}
 	}
 	byte_stream_copy_from_uint64_little_endian(
 	 &( volume_data[ 176 ] ),
@@ -4835,14 +4930,20 @@ int bde_test_volume_build_synthetic_volume(
 
 	/* 2. Build metadata block (copied to offsets 65536, 131072, 196608)
 	 */
-	memory_set(
-	 metadata_block,
-	 0,
-	 sizeof( metadata_block ) );
-	memory_copy(
-	 &( metadata_block[ 0 ] ),
-	 "-FVE-FS-",
-	 8 );
+	if( memory_set(
+	     metadata_block,
+	     0,
+	     sizeof( metadata_block ) ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_copy(
+	     &( metadata_block[ 0 ] ),
+	     "-FVE-FS-",
+	     8 ) == NULL )
+	{
+		goto on_error;
+	}
 	byte_stream_copy_from_uint16_little_endian(
 	 &( metadata_block[ 10 ] ),
 	 2 );
@@ -4876,10 +4977,13 @@ int bde_test_volume_build_synthetic_volume(
 		 LIBBDE_ENTRY_TYPE_VOLUME_MASTER_KEY,
 		 LIBBDE_VALUE_TYPE_VOLUME_MASTER_KEY,
 		 1 );
-		memory_set(
-		 &( entries[ entry_offset + 8 ] ),
-		 0x11,
-		 16 );
+		if( memory_set(
+		     &( entries[ entry_offset + 8 ] ),
+		     0x11,
+		     16 ) == NULL )
+		{
+			goto on_error;
+		}
 		byte_stream_copy_from_uint16_little_endian(
 		 &( entries[ entry_offset + 8 + 26 ] ),
 		 LIBBDE_KEY_PROTECTION_TYPE_CLEAR_KEY );
@@ -4891,10 +4995,13 @@ int bde_test_volume_build_synthetic_volume(
 		 0x0000,
 		 LIBBDE_VALUE_TYPE_KEY,
 		 1 );
-		memory_copy(
-		 &( entries[ nested_offset + 12 ] ),
-		 clear_key,
-		 32 );
+		if( memory_copy(
+		     &( entries[ nested_offset + 12 ] ),
+		     clear_key,
+		     32 ) == NULL )
+		{
+			goto on_error;
+		}
 		nested_offset += 44;
 
 		bde_test_volume_write_entry_header(
@@ -4903,14 +5010,20 @@ int bde_test_volume_build_synthetic_volume(
 		 0x0000,
 		 LIBBDE_VALUE_TYPE_AES_CCM_ENCRYPTED_KEY,
 		 1 );
-		memory_copy(
-		 &( entries[ nested_offset + 8 ] ),
-		 nonce,
-		 12 );
-		memory_copy(
-		 &( entries[ nested_offset + 36 ] ),
-		 clear_enc_vmk,
-		 44 );
+		if( memory_copy(
+		     &( entries[ nested_offset + 8 ] ),
+		     nonce,
+		     12 ) == NULL )
+		{
+			goto on_error;
+		}
+		if( memory_copy(
+		     &( entries[ nested_offset + 36 ] ),
+		     clear_enc_vmk,
+		     44 ) == NULL )
+		{
+			goto on_error;
+		}
 		entry_offset += 8 + 28 + 44 + 80;
 	}
 	/* Startup key VMK
@@ -4921,10 +5034,13 @@ int bde_test_volume_build_synthetic_volume(
 	 LIBBDE_ENTRY_TYPE_VOLUME_MASTER_KEY,
 	 LIBBDE_VALUE_TYPE_VOLUME_MASTER_KEY,
 	 1 );
-	memory_copy(
-	 &( entries[ entry_offset + 8 ] ),
-	 startup_key_identifier,
-	 16 );
+	if( memory_copy(
+	     &( entries[ entry_offset + 8 ] ),
+	     startup_key_identifier,
+	     16 ) == NULL )
+	{
+		goto on_error;
+	}
 	byte_stream_copy_from_uint16_little_endian(
 	 &( entries[ entry_offset + 8 + 26 ] ),
 	 LIBBDE_KEY_PROTECTION_TYPE_STARTUP_KEY );
@@ -4934,14 +5050,20 @@ int bde_test_volume_build_synthetic_volume(
 	 0x0000,
 	 LIBBDE_VALUE_TYPE_AES_CCM_ENCRYPTED_KEY,
 	 1 );
-	memory_copy(
-	 &( entries[ entry_offset + 8 + 28 + 8 ] ),
-	 nonce,
-	 12 );
-	memory_copy(
-	 &( entries[ entry_offset + 8 + 28 + 36 ] ),
-	 startup_enc_vmk,
-	 44 );
+	if( memory_copy(
+	     &( entries[ entry_offset + 8 + 28 + 8 ] ),
+	     nonce,
+	     12 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_copy(
+	     &( entries[ entry_offset + 8 + 28 + 36 ] ),
+	     startup_enc_vmk,
+	     44 ) == NULL )
+	{
+		goto on_error;
+	}
 	entry_offset += 8 + 28 + 80;
 
 	/* Full volume encryption key
@@ -4952,14 +5074,20 @@ int bde_test_volume_build_synthetic_volume(
 	 LIBBDE_ENTRY_TYPE_FULL_VOLUME_ENCRYPTION_KEY,
 	 LIBBDE_VALUE_TYPE_AES_CCM_ENCRYPTED_KEY,
 	 1 );
-	memory_copy(
-	 &( entries[ entry_offset + 8 ] ),
-	 nonce,
-	 12 );
-	memory_copy(
-	 &( entries[ entry_offset + 36 ] ),
-	 enc_fvek,
-	 44 );
+	if( memory_copy(
+	     &( entries[ entry_offset + 8 ] ),
+	     nonce,
+	     12 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_copy(
+	     &( entries[ entry_offset + 36 ] ),
+	     enc_fvek,
+	     44 ) == NULL )
+	{
+		goto on_error;
+	}
 	entry_offset += 80;
 
 	/* Description
@@ -4970,10 +5098,13 @@ int bde_test_volume_build_synthetic_volume(
 	 LIBBDE_ENTRY_TYPE_DESCRIPTION,
 	 LIBBDE_VALUE_TYPE_UNICODE_STRING,
 	 1 );
-	memory_copy(
-	 &( entries[ entry_offset + 8 ] ),
-	 description_utf16le,
-	 10 );
+	if( memory_copy(
+	     &( entries[ entry_offset + 8 ] ),
+	     description_utf16le,
+	     10 ) == NULL )
+	{
+		goto on_error;
+	}
 	entry_offset += 18;
 
 	/* Volume header block
@@ -5009,10 +5140,13 @@ int bde_test_volume_build_synthetic_volume(
 	byte_stream_copy_from_uint32_little_endian(
 	 &( metadata_block[ 64 + 12 ] ),
 	 metadata_size );
-	memory_set(
-	 &( metadata_block[ 64 + 16 ] ),
-	 0xcc,
-	 16 );
+	if( memory_set(
+	     &( metadata_block[ 64 + 16 ] ),
+	     0xcc,
+	     16 ) == NULL )
+	{
+		goto on_error;
+	}
 	byte_stream_copy_from_uint16_little_endian(
 	 &( metadata_block[ 64 + 36 ] ),
 	 LIBBDE_ENCRYPTION_METHOD_AES_128_XTS );
@@ -5023,18 +5157,27 @@ int bde_test_volume_build_synthetic_volume(
 	 &( metadata_block[ 64 + 40 ] ),
 	 (uint64_t) 0x01d0000000000000ULL );
 
-	memory_copy(
-	 &( volume_data[ 65536 ] ),
-	 metadata_block,
-	 64 + metadata_size );
-	memory_copy(
-	 &( volume_data[ 131072 ] ),
-	 metadata_block,
-	 64 + metadata_size );
-	memory_copy(
-	 &( volume_data[ 196608 ] ),
-	 metadata_block,
-	 64 + metadata_size );
+	if( memory_copy(
+	     &( volume_data[ 65536 ] ),
+	     metadata_block,
+	     64 + metadata_size ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_copy(
+	     &( volume_data[ 131072 ] ),
+	     metadata_block,
+	     64 + metadata_size ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_copy(
+	     &( volume_data[ 196608 ] ),
+	     metadata_block,
+	     64 + metadata_size ) == NULL )
+	{
+		goto on_error;
+	}
 
 	/* 3. Encrypt backup volume header (offset 8192, sector 16) + data sectors
 	 */
@@ -5045,18 +5188,27 @@ int bde_test_volume_build_synthetic_volume(
 	{
 		goto on_error;
 	}
-	memory_set(
-	 fvek_64,
-	 0,
-	 64 );
-	memory_copy(
-	 fvek_64,
-	 fvek_out,
-	 32 );
-	memory_set(
-	 dummy_tweak,
-	 0,
-	 32 );
+	if( memory_set(
+	     fvek_64,
+	     0,
+	     64 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_copy(
+	     fvek_64,
+	     fvek_out,
+	     32 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_set(
+	     dummy_tweak,
+	     0,
+	     32 ) == NULL )
+	{
+		goto on_error;
+	}
 	if( libbde_encryption_context_set_keys(
 	     encryption_context,
 	     fvek_64,
@@ -5067,14 +5219,20 @@ int bde_test_volume_build_synthetic_volume(
 	{
 		goto on_error;
 	}
-	memory_set(
-	 ntfs_sector,
-	 0,
-	 512 );
-	memory_copy(
-	 &( ntfs_sector[ 3 ] ),
-	 "NTFS    ",
-	 8 );
+	if( memory_set(
+	     ntfs_sector,
+	     0,
+	     512 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_copy(
+	     &( ntfs_sector[ 3 ] ),
+	     "NTFS    ",
+	     8 ) == NULL )
+	{
+		goto on_error;
+	}
 	byte_stream_copy_from_uint16_little_endian(
 	 &( ntfs_sector[ 11 ] ),
 	 512 );
@@ -5104,10 +5262,13 @@ int bde_test_volume_build_synthetic_volume(
 	     sector_index < 96;
 	     sector_index++ )
 	{
-		memory_set(
-		 plain_sector,
-		 (int) ( sector_index & 0xff ),
-		 512 );
+		if( memory_set(
+		     plain_sector,
+		     (int) ( sector_index & 0xff ),
+		     512 ) == NULL )
+		{
+			goto on_error;
+		}
 		if( libbde_encryption_context_crypt(
 		     encryption_context,
 		     LIBBDE_ENCRYPTION_CRYPT_MODE_ENCRYPT,
@@ -5136,14 +5297,20 @@ int bde_test_volume_build_synthetic_volume(
 		eow_rec1 = &( volume_data[ 41472 ] );
 		eow_rec2 = &( volume_data[ 41984 ] );
 
-		memory_set(
-		 eow_desc,
-		 0,
-		 4096 );
-		memory_copy(
-		 eow_desc,
-		 "FVE-EOW",
-		 8 );
+		if( memory_set(
+		     eow_desc,
+		     0,
+		     4096 ) == NULL )
+		{
+			goto on_error;
+		}
+		if( memory_copy(
+		     eow_desc,
+		     "FVE-EOW",
+		     8 ) == NULL )
+		{
+			goto on_error;
+		}
 		byte_stream_copy_from_uint16_little_endian(
 		 ( (bde_eow_descriptor_t *) eow_desc )->header_size,
 		 56 );
@@ -5175,14 +5342,20 @@ int bde_test_volume_build_synthetic_volume(
 		 &( eow_desc[ 56 ] ),
 		 (uint64_t) 40960 );
 
-		memory_set(
-		 eow_map,
-		 0,
-		 4096 );
-		memory_copy(
-		 eow_map,
-		 "FVE-EOWBM",
-		 10 );
+		if( memory_set(
+		     eow_map,
+		     0,
+		     4096 ) == NULL )
+		{
+			goto on_error;
+		}
+		if( memory_copy(
+		     eow_map,
+		     "FVE-EOWBM",
+		     10 ) == NULL )
+		{
+			goto on_error;
+		}
 		byte_stream_copy_from_uint16_little_endian(
 		 ( (bde_eow_block_map_t *) eow_map )->header_size,
 		 60 );
@@ -5210,10 +5383,13 @@ int bde_test_volume_build_synthetic_volume(
 
 		/* Block record 1 (seq=1) and block record 2 (seq=2)
 		 */
-		memory_copy(
-		 eow_rec1,
-		 "FVE-EOWBR",
-		 10 );
+		if( memory_copy(
+		     eow_rec1,
+		     "FVE-EOWBR",
+		     10 ) == NULL )
+		{
+			goto on_error;
+		}
 		byte_stream_copy_from_uint16_little_endian(
 		 ( (bde_eow_block_record_t *) eow_rec1 )->header_size,
 		 36 );
@@ -5229,10 +5405,13 @@ int bde_test_volume_build_synthetic_volume(
 		eow_rec1[ 36 ] = 0xff;
 		eow_rec1[ 37 ] = 0x00;
 
-		memory_copy(
-		 eow_rec2,
-		 "FVE-EOWBR",
-		 10 );
+		if( memory_copy(
+		     eow_rec2,
+		     "FVE-EOWBR",
+		     10 ) == NULL )
+		{
+			goto on_error;
+		}
 		byte_stream_copy_from_uint16_little_endian(
 		 ( (bde_eow_block_record_t *) eow_rec2 )->header_size,
 		 36 );
@@ -5274,31 +5453,58 @@ int bde_test_volume_synthetic_scenarios(
 	uint8_t aligned_buffer[ 2048 ];
 	uint8_t unaligned_buffer[ 2040 ];
 
+	FILE *temp_file                  = NULL;
+	void *memset_result              = NULL;
 	uint8_t *volume_data             = NULL;
 	libbde_volume_t *volume          = NULL;
 	libbfio_handle_t *file_io_handle = NULL;
 	libbfio_handle_t *bek_io_handle  = NULL;
 	libcerror_error_t *error         = NULL;
 	size_t bek_size                  = 0;
+	size_t write_count               = 0;
 	ssize_t read_count               = 0;
 	int result                       = 0;
 
-	memory_set(
-	 startup_key_identifier,
-	 0x22,
-	 16 );
-	memory_set(
-	 startup_key,
-	 0x44,
-	 32 );
-	memory_set(
-	 fvek,
-	 0x66,
-	 16 );
-	memory_set(
-	 &( fvek[ 16 ] ),
-	 0x77,
-	 16 );
+#if defined( HAVE_BDE_TEST_MEMORY )
+	int number_of_malloc_fail_tests  = 16;
+	int test_number                  = 0;
+#endif
+
+	memset_result = memory_set(
+	                 startup_key_identifier,
+	                 0x22,
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 startup_key,
+	                 0x44,
+	                 32 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 fvek,
+	                 0x66,
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 &( fvek[ 16 ] ),
+	                 0x77,
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	volume_data = (uint8_t *) memory_allocate(
 	                           262144 );
@@ -5925,12 +6131,428 @@ int bde_test_volume_synthetic_scenarios(
 	 result,
 	 1 );
 
+	/* 7. Test libbde_volume_open, open_wide, read_startup_key, read_startup_key_wide
+	 * with temporary synthetic files on disk
+	 */
+	result = bde_test_volume_build_synthetic_volume(
+	          volume_data,
+	          262144,
+	          0,
+	          0,
+	          startup_key_identifier,
+	          startup_key,
+	          fvek,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	temp_file = file_stream_open(
+	             "bde_test_volume_synthetic.raw",
+	             FILE_STREAM_BINARY_OPEN_WRITE );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "temp_file",
+	 temp_file );
+
+	write_count = file_stream_write(
+	               temp_file,
+	               volume_data,
+	               262144 );
+
+	BDE_TEST_ASSERT_EQUAL_SIZE(
+	 "write_count",
+	 write_count,
+	 (size_t) 262144 );
+
+	result = file_stream_close(
+	          temp_file );
+
+	temp_file = NULL;
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	temp_file = file_stream_open(
+	             "bde_test_volume_synthetic.bek",
+	             FILE_STREAM_BINARY_OPEN_WRITE );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "temp_file",
+	 temp_file );
+
+	write_count = file_stream_write(
+	               temp_file,
+	               bek_data,
+	               bek_size );
+
+	BDE_TEST_ASSERT_EQUAL_SIZE(
+	 "write_count",
+	 write_count,
+	 bek_size );
+
+	result = file_stream_close(
+	          temp_file );
+
+	temp_file = NULL;
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libbde_volume_initialize(
+	          &volume,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbde_volume_read_startup_key(
+	          volume,
+	          "bde_test_volume_synthetic.bek",
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbde_volume_open(
+	          volume,
+	          "bde_test_volume_synthetic.raw",
+	          LIBBDE_OPEN_READ,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Opening an already open volume should fail
+	 */
+	result = libbde_volume_open(
+	          volume,
+	          "bde_test_volume_synthetic.raw",
+	          LIBBDE_OPEN_READ,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbde_volume_is_locked(
+	          volume,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Free while still open to exercise auto-close in libbde_volume_free
+	 */
+	result = libbde_volume_free(
+	          &volume,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+	result = libbde_volume_initialize(
+	          &volume,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbde_volume_read_startup_key_wide(
+	          volume,
+	          L"bde_test_volume_synthetic.bek",
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbde_volume_open_wide(
+	          volume,
+	          L"bde_test_volume_synthetic.raw",
+	          LIBBDE_OPEN_READ,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbde_volume_open_wide(
+	          volume,
+	          L"bde_test_volume_synthetic.raw",
+	          LIBBDE_OPEN_READ,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbde_volume_close(
+	          volume,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libbde_volume_free(
+	          &volume,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+#if defined( HAVE_BDE_TEST_MEMORY )
+	result = libbde_volume_initialize(
+	          &volume,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		bde_test_malloc_attempts_before_fail = test_number;
+
+		result = libbde_volume_open(
+		          volume,
+		          "bde_test_volume_synthetic.raw",
+		          LIBBDE_OPEN_READ,
+		          &error );
+
+		if( bde_test_malloc_attempts_before_fail != -1 )
+		{
+			bde_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			BDE_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			BDE_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+		if( result == 1 )
+		{
+			result = libbde_volume_close(
+			          volume,
+			          &error );
+
+			BDE_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 0 );
+		}
+	}
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		bde_test_malloc_attempts_before_fail = test_number;
+
+		result = libbde_volume_open_wide(
+		          volume,
+		          L"bde_test_volume_synthetic.raw",
+		          LIBBDE_OPEN_READ,
+		          &error );
+
+		if( bde_test_malloc_attempts_before_fail != -1 )
+		{
+			bde_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			BDE_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			BDE_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+		if( result == 1 )
+		{
+			result = libbde_volume_close(
+			          volume,
+			          &error );
+
+			BDE_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 0 );
+		}
+	}
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		bde_test_malloc_attempts_before_fail = test_number;
+
+		result = libbde_volume_read_startup_key(
+		          volume,
+		          "bde_test_volume_synthetic.bek",
+		          &error );
+
+		if( bde_test_malloc_attempts_before_fail != -1 )
+		{
+			bde_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			BDE_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			BDE_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		bde_test_malloc_attempts_before_fail = test_number;
+
+		result = libbde_volume_read_startup_key_wide(
+		          volume,
+		          L"bde_test_volume_synthetic.bek",
+		          &error );
+
+		if( bde_test_malloc_attempts_before_fail != -1 )
+		{
+			bde_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			BDE_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			BDE_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+	result = libbde_volume_free(
+	          &volume,
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+#endif /* defined( HAVE_BDE_TEST_MEMORY ) */
+
+	remove(
+	 "bde_test_volume_synthetic.raw" );
+	remove(
+	 "bde_test_volume_synthetic.bek" );
+
 	memory_free(
 	 volume_data );
 
 	return( 1 );
 
 on_error:
+	if( temp_file != NULL )
+	{
+		file_stream_close(
+		 temp_file );
+	}
+	remove(
+	 "bde_test_volume_synthetic.raw" );
+	remove(
+	 "bde_test_volume_synthetic.bek" );
 	if( error != NULL )
 	{
 		libcerror_error_free(
@@ -5995,6 +6617,7 @@ int main(
 	uint8_t fvek[ 32 ];
 
 	uint8_t *synthetic_volume_data               = NULL;
+	void *memset_result                          = NULL;
 #endif
 
 	while( ( option = bde_test_getopt(
@@ -6174,22 +6797,41 @@ int main(
 #if defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT )
 	else
 	{
-		memory_set(
-		 startup_key_identifier,
-		 0x22,
-		 16 );
-		memory_set(
-		 startup_key,
-		 0x44,
-		 32 );
-		memory_set(
-		 fvek,
-		 0x66,
-		 16 );
-		memory_set(
-		 &( fvek[ 16 ] ),
-		 0x77,
-		 16 );
+		memset_result = memory_set(
+		                 startup_key_identifier,
+		                 0x22,
+		                 16 );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "memset_result",
+		 memset_result );
+
+		memset_result = memory_set(
+		                 startup_key,
+		                 0x44,
+		                 32 );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "memset_result",
+		 memset_result );
+
+		memset_result = memory_set(
+		                 fvek,
+		                 0x66,
+		                 16 );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "memset_result",
+		 memset_result );
+
+		memset_result = memory_set(
+		                 &( fvek[ 16 ] ),
+		                 0x77,
+		                 16 );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "memset_result",
+		 memset_result );
 
 		synthetic_volume_data = (uint8_t *) memory_allocate(
 		                                     262144 );

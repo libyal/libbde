@@ -338,10 +338,11 @@ int bde_test_key_protector_get_identifier(
 	};
 	uint8_t guid_data[ 16 ];
 
-	libbde_key_protector_t *key_protector        = NULL;
+	libbde_key_protector_t *key_protector         = NULL;
 	libbde_volume_master_key_t *volume_master_key = NULL;
-	libcerror_error_t *error                     = NULL;
-	int result                                   = 0;
+	libcerror_error_t *error                      = NULL;
+	void *memcpy_result                           = NULL;
+	int result                                    = 0;
 
 	/* Initialize test
 	 */
@@ -362,10 +363,14 @@ int bde_test_key_protector_get_identifier(
 	 "error",
 	 error );
 
-	memory_copy(
-	 volume_master_key->identifier,
-	 expected_guid,
-	 16 );
+	memcpy_result = memory_copy(
+	                 volume_master_key->identifier,
+	                 expected_guid,
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libbde_key_protector_initialize(
 	          &key_protector,

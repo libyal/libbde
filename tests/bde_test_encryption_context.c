@@ -639,6 +639,7 @@ int bde_test_encryption_context_crypt(
 
 	libbde_encryption_context_t *encryption_context = NULL;
 	libcerror_error_t *error                        = NULL;
+	void *memcpy_result                             = NULL;
 	size_t byte_index                               = 0;
 	int method_index                                = 0;
 	int result                                      = 0;
@@ -678,10 +679,14 @@ int bde_test_encryption_context_crypt(
 		 result,
 		 1 );
 
-		memory_copy(
-		 buffer,
-		 plaintext,
-		 512 );
+		memcpy_result = memory_copy(
+		                 buffer,
+		                 plaintext,
+		                 512 );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "memcpy_result",
+		 memcpy_result );
 
 		result = libbde_encryption_context_crypt(
 		          encryption_context,

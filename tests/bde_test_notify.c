@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "bde_test_function_hooks.h"
 #include "bde_test_libbde.h"
 #include "bde_test_libcerror.h"
 #include "bde_test_macros.h"
@@ -70,10 +71,60 @@ int bde_test_notify_set_stream(
 	 "error",
 	 error );
 
+#if defined( BDE_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-	/* TODO test libcnotify_stream_set failure
+	result = libbde_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	bde_test_fclose_attempts_before_fail = 0;
+
+	result = libbde_notify_set_stream(
+	          NULL,
+	          &error );
+
+	if( bde_test_fclose_attempts_before_fail != -1 )
+	{
+		bde_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		BDE_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
 	 */
+	result = libbde_notify_stream_close(
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( BDE_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -176,10 +227,59 @@ int bde_test_notify_stream_close(
 	 "error",
 	 error );
 
+#if defined( BDE_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-	/* TODO test libcnotify_stream_close failure
+	result = libbde_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	bde_test_fclose_attempts_before_fail = 0;
+
+	result = libbde_notify_stream_close(
+	          &error );
+
+	if( bde_test_fclose_attempts_before_fail != -1 )
+	{
+		bde_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		BDE_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
 	 */
+	result = libbde_notify_stream_close(
+	          &error );
+
+	BDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	BDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( BDE_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 

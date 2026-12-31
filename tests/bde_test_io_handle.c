@@ -416,22 +416,33 @@ int bde_test_io_handle_read_unencrypted_volume_header(
 	libbde_io_handle_t *io_handle                   = NULL;
 	libbfio_handle_t *file_io_handle                = NULL;
 	libcerror_error_t *error                        = NULL;
+	void *memcpy_result                             = NULL;
+	void *memset_result                             = NULL;
 	int result                                      = 0;
 
 	/* Build a valid NTFS boot sector
 	 */
-	memory_set(
-	 ntfs_header_data,
-	 0,
-	 512 );
+	memset_result = memory_set(
+	                 ntfs_header_data,
+	                 0,
+	                 512 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	ntfs_header_data[ 0 ] = 0xeb;
 	ntfs_header_data[ 1 ] = 0x52;
 	ntfs_header_data[ 2 ] = 0x90;
-	memory_copy(
-	 &( ntfs_header_data[ 3 ] ),
-	 "NTFS    ",
-	 8 );
+	memcpy_result = memory_copy(
+	                 &( ntfs_header_data[ 3 ] ),
+	                 "NTFS    ",
+	                 8 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	byte_stream_copy_from_uint16_little_endian(
 	 &( ntfs_header_data[ 11 ] ),
 	 512 );
@@ -682,7 +693,11 @@ int main(
 
 	return( EXIT_SUCCESS );
 
+#if defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT )
+
 on_error:
 	return( EXIT_FAILURE );
+
+#endif
 }
 

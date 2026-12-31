@@ -148,18 +148,27 @@ size_t bde_test_metadata_write_aes_ccm_entry(
 	 LIBBDE_VALUE_TYPE_AES_CCM_ENCRYPTED_KEY,
 	 1 );
 
-	memory_set(
-	 &( buffer[ 8 ] ),
-	 0,
-	 28 );
-	memory_copy(
-	 &( buffer[ 8 ] ),
-	 nonce,
-	 12 );
-	memory_copy(
-	 &( buffer[ 36 ] ),
-	 encrypted_data,
-	 encrypted_data_size );
+	if( memory_set(
+	     &( buffer[ 8 ] ),
+	     0,
+	     28 ) == NULL )
+	{
+		return( 0 );
+	}
+	if( memory_copy(
+	     &( buffer[ 8 ] ),
+	     nonce,
+	     12 ) == NULL )
+	{
+		return( 0 );
+	}
+	if( memory_copy(
+	     &( buffer[ 36 ] ),
+	     encrypted_data,
+	     encrypted_data_size ) == NULL )
+	{
+		return( 0 );
+	}
 
 	return( entry_size );
 }
@@ -195,17 +204,23 @@ size_t bde_test_metadata_build_block(
 	{
 		return( 0 );
 	}
-	memory_set(
-	 block_data,
-	 0,
-	 block_data_size );
+	if( memory_set(
+	     block_data,
+	     0,
+	     block_data_size ) == NULL )
+	{
+		return( 0 );
+	}
 
 	/* Block header (64 bytes)
 	 */
-	memory_copy(
-	 &( block_data[ 0 ] ),
-	 "-FVE-FS-",
-	 8 );
+	if( memory_copy(
+	     &( block_data[ 0 ] ),
+	     "-FVE-FS-",
+	     8 ) == NULL )
+	{
+		return( 0 );
+	}
 	byte_stream_copy_from_uint16_little_endian(
 	 &( block_data[ 8 ] ),
 	 0x0002 );
@@ -245,10 +260,13 @@ size_t bde_test_metadata_build_block(
 	 LIBBDE_ENTRY_TYPE_VOLUME_MASTER_KEY,
 	 LIBBDE_VALUE_TYPE_VOLUME_MASTER_KEY,
 	 1 );
-	memory_set(
-	 &( entries[ entry_offset + 8 ] ),
-	 0x11,
-	 16 );
+	if( memory_set(
+	     &( entries[ entry_offset + 8 ] ),
+	     0x11,
+	     16 ) == NULL )
+	{
+		return( 0 );
+	}
 	byte_stream_copy_from_uint16_little_endian(
 	 &( entries[ entry_offset + 8 + 26 ] ),
 	 LIBBDE_KEY_PROTECTION_TYPE_CLEAR_KEY );
@@ -263,10 +281,13 @@ size_t bde_test_metadata_build_block(
 	byte_stream_copy_from_uint32_little_endian(
 	 &( entries[ nested_offset + 8 ] ),
 	 LIBBDE_ENCRYPTION_METHOD_AES_256_CBC );
-	memory_copy(
-	 &( entries[ nested_offset + 12 ] ),
-	 clear_key,
-	 32 );
+	if( memory_copy(
+	     &( entries[ nested_offset + 12 ] ),
+	     clear_key,
+	     32 ) == NULL )
+	{
+		return( 0 );
+	}
 	nested_offset += 44;
 
 	bde_test_metadata_write_aes_ccm_entry(
@@ -287,10 +308,13 @@ size_t bde_test_metadata_build_block(
 	 LIBBDE_ENTRY_TYPE_VOLUME_MASTER_KEY,
 	 LIBBDE_VALUE_TYPE_VOLUME_MASTER_KEY,
 	 1 );
-	memory_copy(
-	 &( entries[ entry_offset + 8 ] ),
-	 startup_key_identifier,
-	 16 );
+	if( memory_copy(
+	     &( entries[ entry_offset + 8 ] ),
+	     startup_key_identifier,
+	     16 ) == NULL )
+	{
+		return( 0 );
+	}
 	byte_stream_copy_from_uint16_little_endian(
 	 &( entries[ entry_offset + 8 + 26 ] ),
 	 LIBBDE_KEY_PROTECTION_TYPE_STARTUP_KEY );
@@ -312,10 +336,13 @@ size_t bde_test_metadata_build_block(
 	 LIBBDE_ENTRY_TYPE_VOLUME_MASTER_KEY,
 	 LIBBDE_VALUE_TYPE_VOLUME_MASTER_KEY,
 	 1 );
-	memory_set(
-	 &( entries[ entry_offset + 8 ] ),
-	 0x33,
-	 16 );
+	if( memory_set(
+	     &( entries[ entry_offset + 8 ] ),
+	     0x33,
+	     16 ) == NULL )
+	{
+		return( 0 );
+	}
 	byte_stream_copy_from_uint16_little_endian(
 	 &( entries[ entry_offset + 8 + 26 ] ),
 	 LIBBDE_KEY_PROTECTION_TYPE_PASSWORD );
@@ -330,10 +357,13 @@ size_t bde_test_metadata_build_block(
 	byte_stream_copy_from_uint32_little_endian(
 	 &( entries[ nested_offset + 8 ] ),
 	 0x00001000 );
-	memory_copy(
-	 &( entries[ nested_offset + 12 ] ),
-	 password_salt,
-	 16 );
+	if( memory_copy(
+	     &( entries[ nested_offset + 12 ] ),
+	     password_salt,
+	     16 ) == NULL )
+	{
+		return( 0 );
+	}
 	nested_offset += 28;
 
 	bde_test_metadata_write_aes_ccm_entry(
@@ -353,10 +383,13 @@ size_t bde_test_metadata_build_block(
 	 LIBBDE_ENTRY_TYPE_VOLUME_MASTER_KEY,
 	 LIBBDE_VALUE_TYPE_VOLUME_MASTER_KEY,
 	 1 );
-	memory_set(
-	 &( entries[ entry_offset + 8 ] ),
-	 0x44,
-	 16 );
+	if( memory_set(
+	     &( entries[ entry_offset + 8 ] ),
+	     0x44,
+	     16 ) == NULL )
+	{
+		return( 0 );
+	}
 	byte_stream_copy_from_uint16_little_endian(
 	 &( entries[ entry_offset + 8 + 26 ] ),
 	 LIBBDE_KEY_PROTECTION_TYPE_RECOVERY_PASSWORD );
@@ -371,10 +404,13 @@ size_t bde_test_metadata_build_block(
 	byte_stream_copy_from_uint32_little_endian(
 	 &( entries[ nested_offset + 8 ] ),
 	 0x00001000 );
-	memory_copy(
-	 &( entries[ nested_offset + 12 ] ),
-	 recovery_salt,
-	 16 );
+	if( memory_copy(
+	     &( entries[ nested_offset + 12 ] ),
+	     recovery_salt,
+	     16 ) == NULL )
+	{
+		return( 0 );
+	}
 	nested_offset += 28;
 
 	bde_test_metadata_write_aes_ccm_entry(
@@ -412,20 +448,26 @@ size_t bde_test_metadata_build_block(
 	 LIBBDE_ENTRY_TYPE_STARTUP_KEY,
 	 LIBBDE_VALUE_TYPE_EXTERNAL_KEY,
 	 1 );
-	memory_copy(
-	 &( entries[ entry_offset + 8 ] ),
-	 startup_key_identifier,
-	 16 );
+	if( memory_copy(
+	     &( entries[ entry_offset + 8 ] ),
+	     startup_key_identifier,
+	     16 ) == NULL )
+	{
+		return( 0 );
+	}
 	bde_test_metadata_write_entry_header(
 	 &( entries[ entry_offset + 8 + 24 ] ),
 	 44,
 	 0x0000,
 	 LIBBDE_VALUE_TYPE_KEY,
 	 1 );
-	memory_copy(
-	 &( entries[ entry_offset + 8 + 24 + 12 ] ),
-	 clear_key,
-	 32 );
+	if( memory_copy(
+	     &( entries[ entry_offset + 8 + 24 + 12 ] ),
+	     clear_key,
+	     32 ) == NULL )
+	{
+		return( 0 );
+	}
 	entry_offset += entry_size;
 
 	bde_test_metadata_write_entry_header(
@@ -434,20 +476,26 @@ size_t bde_test_metadata_build_block(
 	 LIBBDE_ENTRY_TYPE_STARTUP_KEY,
 	 LIBBDE_VALUE_TYPE_EXTERNAL_KEY,
 	 1 );
-	memory_copy(
-	 &( entries[ entry_offset + 8 ] ),
-	 startup_key_identifier,
-	 16 );
+	if( memory_copy(
+	     &( entries[ entry_offset + 8 ] ),
+	     startup_key_identifier,
+	     16 ) == NULL )
+	{
+		return( 0 );
+	}
 	bde_test_metadata_write_entry_header(
 	 &( entries[ entry_offset + 8 + 24 ] ),
 	 44,
 	 0x0000,
 	 LIBBDE_VALUE_TYPE_KEY,
 	 1 );
-	memory_copy(
-	 &( entries[ entry_offset + 8 + 24 + 12 ] ),
-	 clear_key,
-	 32 );
+	if( memory_copy(
+	     &( entries[ entry_offset + 8 + 24 + 12 ] ),
+	     clear_key,
+	     32 ) == NULL )
+	{
+		return( 0 );
+	}
 	entry_offset += entry_size;
 
 	/* 8. Description entry
@@ -459,10 +507,13 @@ size_t bde_test_metadata_build_block(
 	 LIBBDE_ENTRY_TYPE_DESCRIPTION,
 	 LIBBDE_VALUE_TYPE_UNICODE_STRING,
 	 1 );
-	memory_copy(
-	 &( entries[ entry_offset + 8 ] ),
-	 description_utf16le,
-	 10 );
+	if( memory_copy(
+	     &( entries[ entry_offset + 8 ] ),
+	     description_utf16le,
+	     10 ) == NULL )
+	{
+		return( 0 );
+	}
 	entry_offset += entry_size;
 
 	/* 9. Volume header block entry (20 bytes value data)
@@ -503,10 +554,13 @@ size_t bde_test_metadata_build_block(
 	byte_stream_copy_from_uint32_little_endian(
 	 &( block_data[ 64 + 12 ] ),
 	 metadata_size );
-	memory_set(
-	 &( block_data[ 64 + 16 ] ),
-	 0xaa,
-	 16 );
+	if( memory_set(
+	     &( block_data[ 64 + 16 ] ),
+	     0xaa,
+	     16 ) == NULL )
+	{
+		return( 0 );
+	}
 	byte_stream_copy_from_uint16_little_endian(
 	 &( block_data[ 64 + 36 ] ),
 	 encryption_method );
@@ -884,6 +938,7 @@ int bde_test_metadata_get_utf8_description_size(
 {
 	libbde_metadata_t *metadata  = NULL;
 	libcerror_error_t *error     = NULL;
+	void *memcpy_result          = NULL;
 	size_t utf8_description_size = 0;
 	int result                   = 0;
 
@@ -950,10 +1005,15 @@ int bde_test_metadata_get_utf8_description_size(
 	 "metadata->description",
 	 metadata->description );
 
-	memory_copy(
-	 metadata->description,
-	 "T\0e\0s\0t\0\0",
-	 10 );
+	memcpy_result = memory_copy(
+	                 metadata->description,
+	                 "T\0e\0s\0t\0\0",
+	                 10 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	metadata->description_size = 10;
 
 	result = libbde_metadata_get_utf8_description_size(
@@ -1038,6 +1098,7 @@ int bde_test_metadata_get_utf8_description(
 
 	libbde_metadata_t *metadata = NULL;
 	libcerror_error_t *error    = NULL;
+	void *memcpy_result         = NULL;
 	int result                  = 0;
 
 	/* Initialize test
@@ -1105,10 +1166,15 @@ int bde_test_metadata_get_utf8_description(
 	 "metadata->description",
 	 metadata->description );
 
-	memory_copy(
-	 metadata->description,
-	 "T\0e\0s\0t\0\0",
-	 10 );
+	memcpy_result = memory_copy(
+	                 metadata->description,
+	                 "T\0e\0s\0t\0\0",
+	                 10 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	metadata->description_size = 10;
 
 	result = libbde_metadata_get_utf8_description(
@@ -1224,6 +1290,7 @@ int bde_test_metadata_get_utf16_description_size(
 {
 	libbde_metadata_t *metadata   = NULL;
 	libcerror_error_t *error      = NULL;
+	void *memcpy_result           = NULL;
 	size_t utf16_description_size = 0;
 	int result                    = 0;
 
@@ -1290,10 +1357,15 @@ int bde_test_metadata_get_utf16_description_size(
 	 "metadata->description",
 	 metadata->description );
 
-	memory_copy(
-	 metadata->description,
-	 "T\0e\0s\0t\0\0",
-	 10 );
+	memcpy_result = memory_copy(
+	                 metadata->description,
+	                 "T\0e\0s\0t\0\0",
+	                 10 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	metadata->description_size = 10;
 
 	result = libbde_metadata_get_utf16_description_size(
@@ -1378,6 +1450,7 @@ int bde_test_metadata_get_utf16_description(
 
 	libbde_metadata_t *metadata = NULL;
 	libcerror_error_t *error    = NULL;
+	void *memcpy_result         = NULL;
 	int result                  = 0;
 
 	/* Initialize test
@@ -1445,10 +1518,15 @@ int bde_test_metadata_get_utf16_description(
 	 "metadata->description",
 	 metadata->description );
 
-	memory_copy(
-	 metadata->description,
-	 "T\0e\0s\0t\0\0",
-	 10 );
+	memcpy_result = memory_copy(
+	                 metadata->description,
+	                 "T\0e\0s\0t\0\0",
+	                 10 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	metadata->description_size = 10;
 
 	result = libbde_metadata_get_utf16_description(
@@ -1697,33 +1775,63 @@ int bde_test_metadata_read_block(
 	libbde_metadata_t *metadata      = NULL;
 	libbfio_handle_t *file_io_handle = NULL;
 	libcerror_error_t *error         = NULL;
+	void *memset_result              = NULL;
 	size_t block_size                = 0;
 	int result                       = 0;
 
-	memory_set(
-	 startup_key_identifier,
-	 0x22,
-	 16 );
-	memory_set(
-	 clear_key,
-	 0x55,
-	 32 );
-	memory_set(
-	 dummy_encrypted,
-	 0x77,
-	 44 );
-	memory_set(
-	 password_salt,
-	 0x88,
-	 16 );
-	memory_set(
-	 recovery_salt,
-	 0x99,
-	 16 );
-	memory_set(
-	 nonce,
-	 0xaa,
-	 12 );
+	memset_result = memory_set(
+	                 startup_key_identifier,
+	                 0x22,
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 clear_key,
+	                 0x55,
+	                 32 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 dummy_encrypted,
+	                 0x77,
+	                 44 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 password_salt,
+	                 0x88,
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 recovery_salt,
+	                 0x99,
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 nonce,
+	                 0xaa,
+	                 12 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	/* Initialize IO handle and build Win7 (version 2) metadata block
 	 */
@@ -2194,16 +2302,26 @@ int bde_test_metadata_read_entries(
 	libbde_metadata_t *metadata      = NULL;
 	libbfio_handle_t *file_io_handle = NULL;
 	libcerror_error_t *error         = NULL;
+	void *memset_result              = NULL;
 	int result                       = 0;
 
-	memory_set(
-	 entries_data,
-	 0,
-	 sizeof( entries_data ) );
-	memory_set(
-	 startup_key_identifier,
-	 0x22,
-	 16 );
+	memset_result = memory_set(
+	                 entries_data,
+	                 0,
+	                 sizeof( entries_data ) );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 startup_key_identifier,
+	                 0x22,
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libbde_metadata_initialize(
 	          &metadata,
@@ -2420,10 +2538,15 @@ int bde_test_metadata_read_entries(
 
 	/* Duplicate DESCRIPTION entry
 	 */
-	memory_set(
-	 entries_data,
-	 0,
-	 sizeof( entries_data ) );
+	memset_result = memory_set(
+	                 entries_data,
+	                 0,
+	                 sizeof( entries_data ) );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	bde_test_metadata_write_entry_header(
 	 &( entries_data[ 0 ] ),
 	 12,
@@ -2459,10 +2582,15 @@ int bde_test_metadata_read_entries(
 
 	/* Short VOLUME_HEADER_BLOCK entry (< 16 bytes value data)
 	 */
-	memory_set(
-	 entries_data,
-	 0,
-	 sizeof( entries_data ) );
+	memset_result = memory_set(
+	                 entries_data,
+	                 0,
+	                 sizeof( entries_data ) );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	bde_test_metadata_write_entry_header(
 	 &( entries_data[ 0 ] ),
 	 16,
@@ -2492,10 +2620,15 @@ int bde_test_metadata_read_entries(
 
 	/* Mismatched VOLUME_HEADER_BLOCK offset
 	 */
-	memory_set(
-	 entries_data,
-	 0,
-	 sizeof( entries_data ) );
+	memset_result = memory_set(
+	                 entries_data,
+	                 0,
+	                 sizeof( entries_data ) );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	bde_test_metadata_write_entry_header(
 	 &( entries_data[ 0 ] ),
 	 24,
@@ -2528,10 +2661,15 @@ int bde_test_metadata_read_entries(
 
 	/* Corrupt VMK, FVEK, and STARTUP_KEY entries
 	 */
-	memory_set(
-	 entries_data,
-	 0,
-	 sizeof( entries_data ) );
+	memset_result = memory_set(
+	                 entries_data,
+	                 0,
+	                 sizeof( entries_data ) );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	bde_test_metadata_write_entry_header(
 	 &( entries_data[ 0 ] ),
 	 16,
@@ -2678,63 +2816,102 @@ int bde_test_metadata_read_volume_master_key(
 	uint8_t recovery_encrypted_vmk[ 44 ];
 	uint8_t out_vmk[ 32 ];
 
-	libbde_io_handle_t *io_handle                   = NULL;
-	libbde_metadata_t *metadata                     = NULL;
-	libbde_password_keep_t *password_keep           = NULL;
-	libbde_volume_master_key_t *saved_clear_vmk     = NULL;
-	libbde_volume_master_key_t *saved_startup_vmk   = NULL;
-	libbde_volume_master_key_t *saved_password_vmk  = NULL;
-	libbde_volume_master_key_t *saved_recovery_vmk  = NULL;
-	libbde_key_t *saved_key                         = NULL;
-	libbde_stretch_key_t *saved_stretch_key         = NULL;
-	libbde_aes_ccm_encrypted_key_t *saved_enc_key   = NULL;
-	libbfio_handle_t *file_io_handle                = NULL;
-	libcerror_error_t *error                        = NULL;
-	size_t block_size                               = 0;
-	size_t saved_data_size                          = 0;
-	int result                                      = 0;
+	libbde_io_handle_t *io_handle                  = NULL;
+	libbde_metadata_t *metadata                    = NULL;
+	libbde_password_keep_t *password_keep          = NULL;
+	libbde_volume_master_key_t *saved_clear_vmk    = NULL;
+	libbde_volume_master_key_t *saved_startup_vmk  = NULL;
+	libbde_volume_master_key_t *saved_password_vmk = NULL;
+	libbde_volume_master_key_t *saved_recovery_vmk = NULL;
+	libbde_key_t *saved_key                        = NULL;
+	libbde_stretch_key_t *saved_stretch_key        = NULL;
+	libbde_aes_ccm_encrypted_key_t *saved_enc_key  = NULL;
+	libbfio_handle_t *file_io_handle               = NULL;
+	libcerror_error_t *error                       = NULL;
+	void *memset_result                            = NULL;
+	size_t block_size                              = 0;
+	size_t saved_data_size                         = 0;
+	int result                                     = 0;
 
-	memory_set(
-	 startup_key_identifier,
-	 0x22,
-	 16 );
-	memory_set(
-	 clear_key,
-	 0x11,
-	 32 );
-	memory_set(
-	 startup_key,
-	 0x22,
-	 32 );
-	memory_set(
-	 password_salt,
-	 0x33,
-	 16 );
-	memory_set(
-	 recovery_salt,
-	 0x44,
-	 16 );
-	memory_set(
-	 nonce,
-	 0x55,
-	 12 );
+	memset_result = memory_set(
+	                 startup_key_identifier,
+	                 0x22,
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 clear_key,
+	                 0x11,
+	                 32 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 startup_key,
+	                 0x22,
+	                 32 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 password_salt,
+	                 0x33,
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 recovery_salt,
+	                 0x44,
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 nonce,
+	                 0x55,
+	                 12 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	/* Build VMK plaintext: size=0x2c, version=1, 32-byte VMK at offset 12
 	 */
-	memory_set(
-	 vmk_plaintext,
-	 0,
-	 44 );
+	memset_result = memory_set(
+	                 vmk_plaintext,
+	                 0,
+	                 44 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	byte_stream_copy_from_uint16_little_endian(
 	 &( vmk_plaintext[ 0 ] ),
 	 0x002c );
 	byte_stream_copy_from_uint16_little_endian(
 	 &( vmk_plaintext[ 4 ] ),
 	 0x0001 );
-	memory_set(
-	 &( vmk_plaintext[ 12 ] ),
-	 0xab,
-	 32 );
+	memset_result = memory_set(
+	                 &( vmk_plaintext[ 12 ] ),
+	                 0xab,
+	                 32 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libbde_password_keep_initialize(
 	          &password_keep,
@@ -2745,14 +2922,23 @@ int bde_test_metadata_read_volume_master_key(
 	 result,
 	 1 );
 
-	memory_set(
-	 password_keep->password_hash,
-	 0x66,
-	 32 );
-	memory_set(
-	 password_keep->recovery_password_hash,
-	 0x77,
-	 32 );
+	memset_result = memory_set(
+	                 password_keep->password_hash,
+	                 0x66,
+	                 32 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 password_keep->recovery_password_hash,
+	                 0x77,
+	                 32 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	/* Derive stretched keys for password and recovery password
 	 */
@@ -2905,10 +3091,15 @@ int bde_test_metadata_read_volume_master_key(
 
 	/* 1. Decrypt via clear key
 	 */
-	memory_set(
-	 out_vmk,
-	 0,
-	 32 );
+	memset_result = memory_set(
+	                 out_vmk,
+	                 0,
+	                 32 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	result = libbde_metadata_read_volume_master_key(
 	          metadata,
 	          password_keep,
@@ -2923,12 +3114,14 @@ int bde_test_metadata_read_volume_master_key(
 	 result,
 	 1 );
 
+	result = memory_compare(
+	          out_vmk,
+	          &( vmk_plaintext[ 12 ] ),
+	          32 );
+
 	BDE_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  out_vmk,
-	  &( vmk_plaintext[ 12 ] ),
-	  32 ),
+	 "result",
+	 result,
 	 0 );
 
 	BDE_TEST_ASSERT_IS_NULL(
@@ -2940,10 +3133,15 @@ int bde_test_metadata_read_volume_master_key(
 	saved_clear_vmk                       = metadata->clear_key_volume_master_key;
 	metadata->clear_key_volume_master_key = NULL;
 
-	memory_set(
-	 out_vmk,
-	 0,
-	 32 );
+	memset_result = memory_set(
+	                 out_vmk,
+	                 0,
+	                 32 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	result = libbde_metadata_read_volume_master_key(
 	          metadata,
 	          password_keep,
@@ -2958,12 +3156,14 @@ int bde_test_metadata_read_volume_master_key(
 	 result,
 	 1 );
 
+	result = memory_compare(
+	          out_vmk,
+	          &( vmk_plaintext[ 12 ] ),
+	          32 );
+
 	BDE_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  out_vmk,
-	  &( vmk_plaintext[ 12 ] ),
-	  32 ),
+	 "result",
+	 result,
 	 0 );
 
 	BDE_TEST_ASSERT_IS_NULL(
@@ -2973,10 +3173,15 @@ int bde_test_metadata_read_volume_master_key(
 	/* 3. Decrypt via password
 	 */
 	password_keep->password_is_set = 1;
-	memory_set(
-	 out_vmk,
-	 0,
-	 32 );
+	memset_result = memory_set(
+	                 out_vmk,
+	                 0,
+	                 32 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	result = libbde_metadata_read_volume_master_key(
 	          metadata,
 	          password_keep,
@@ -2991,12 +3196,14 @@ int bde_test_metadata_read_volume_master_key(
 	 result,
 	 1 );
 
+	result = memory_compare(
+	          out_vmk,
+	          &( vmk_plaintext[ 12 ] ),
+	          32 );
+
 	BDE_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  out_vmk,
-	  &( vmk_plaintext[ 12 ] ),
-	  32 ),
+	 "result",
+	 result,
 	 0 );
 
 	BDE_TEST_ASSERT_IS_NULL(
@@ -3007,10 +3214,15 @@ int bde_test_metadata_read_volume_master_key(
 	 */
 	password_keep->password_is_set          = 0;
 	password_keep->recovery_password_is_set = 1;
-	memory_set(
-	 out_vmk,
-	 0,
-	 32 );
+	memset_result = memory_set(
+	                 out_vmk,
+	                 0,
+	                 32 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	result = libbde_metadata_read_volume_master_key(
 	          metadata,
 	          password_keep,
@@ -3025,12 +3237,14 @@ int bde_test_metadata_read_volume_master_key(
 	 result,
 	 1 );
 
+	result = memory_compare(
+	          out_vmk,
+	          &( vmk_plaintext[ 12 ] ),
+	          32 );
+
 	BDE_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  out_vmk,
-	  &( vmk_plaintext[ 12 ] ),
-	  32 ),
+	 "result",
+	 result,
 	 0 );
 
 	BDE_TEST_ASSERT_IS_NULL(
@@ -3528,17 +3742,28 @@ int bde_test_metadata_read_full_volume_encryption_key(
 
 	libbde_metadata_t *metadata = NULL;
 	libcerror_error_t *error    = NULL;
+	void *memcpy_result         = NULL;
+	void *memset_result         = NULL;
 	size_t idx                  = 0;
 	int result                  = 0;
 
-	memory_set(
-	 vmk,
-	 0xaa,
-	 32 );
-	memory_set(
-	 nonce,
-	 0xbb,
-	 12 );
+	memset_result = memory_set(
+	                 vmk,
+	                 0xaa,
+	                 32 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 nonce,
+	                 0xbb,
+	                 12 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libbde_metadata_initialize(
 	          &metadata,
@@ -3581,10 +3806,15 @@ int bde_test_metadata_read_full_volume_encryption_key(
 	 result,
 	 1 );
 
-	memory_copy(
-	 metadata->full_volume_encryption_key->nonce,
-	 nonce,
-	 12 );
+	memcpy_result = memory_copy(
+	                 metadata->full_volume_encryption_key->nonce,
+	                 nonce,
+	                 12 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	metadata->full_volume_encryption_key->data = (uint8_t *) memory_allocate(
 	                                                          76 );
 
@@ -3598,20 +3828,29 @@ int bde_test_metadata_read_full_volume_encryption_key(
 	     idx < 6;
 	     idx++ )
 	{
-		memory_set(
-		 plaintext,
-		 0,
-		 76 );
+		memset_result = memory_set(
+		                 plaintext,
+		                 0,
+		                 76 );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "memset_result",
+		 memset_result );
+
 		byte_stream_copy_from_uint16_little_endian(
 		 &( plaintext[ 0 ] ),
 		 payload_sizes[ idx ] );
 		byte_stream_copy_from_uint16_little_endian(
 		 &( plaintext[ 4 ] ),
 		 0x0001 );
-		memory_set(
-		 &( plaintext[ 12 ] ),
-		 (int) ( 0x20 + idx ),
-		 payload_sizes[ idx ] - 12 );
+		memset_result = memory_set(
+		                 &( plaintext[ 12 ] ),
+		                 (int) ( 0x20 + idx ),
+		                 payload_sizes[ idx ] - 12 );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "memset_result",
+		 memset_result );
 
 		result = bde_test_metadata_encrypt_aes_ccm(
 		          vmk,
@@ -3626,20 +3865,34 @@ int bde_test_metadata_read_full_volume_encryption_key(
 		 result,
 		 1 );
 
-		memory_copy(
-		 metadata->full_volume_encryption_key->data,
-		 ciphertext,
-		 payload_sizes[ idx ] );
+		memcpy_result = memory_copy(
+		                 metadata->full_volume_encryption_key->data,
+		                 ciphertext,
+		                 payload_sizes[ idx ] );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "memcpy_result",
+		 memcpy_result );
+
 		metadata->full_volume_encryption_key->data_size = payload_sizes[ idx ];
 
-		memory_set(
-		 out_fvek,
-		 0,
-		 64 );
-		memory_set(
-		 out_tweak,
-		 0,
-		 32 );
+		memset_result = memory_set(
+		                 out_fvek,
+		                 0,
+		                 64 );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "memset_result",
+		 memset_result );
+
+		memset_result = memory_set(
+		                 out_tweak,
+		                 0,
+		                 32 );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "memset_result",
+		 memset_result );
 
 		result = libbde_metadata_read_full_volume_encryption_key(
 		          metadata,
@@ -3679,10 +3932,14 @@ int bde_test_metadata_read_full_volume_encryption_key(
 		 result,
 		 1 );
 
-		memory_copy(
-		 metadata->full_volume_encryption_key->data,
-		 ciphertext,
-		 payload_sizes[ idx ] );
+		memcpy_result = memory_copy(
+		                 metadata->full_volume_encryption_key->data,
+		                 ciphertext,
+		                 payload_sizes[ idx ] );
+
+		BDE_TEST_ASSERT_IS_NOT_NULL(
+		 "memcpy_result",
+		 memcpy_result );
 
 		result = libbde_metadata_read_full_volume_encryption_key(
 		          metadata,
@@ -3723,10 +3980,15 @@ int bde_test_metadata_read_full_volume_encryption_key(
 	 result,
 	 1 );
 
-	memory_copy(
-	 metadata->full_volume_encryption_key->data,
-	 ciphertext,
-	 28 );
+	memcpy_result = memory_copy(
+	                 metadata->full_volume_encryption_key->data,
+	                 ciphertext,
+	                 28 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	metadata->full_volume_encryption_key->data_size = 28;
 
 	result = libbde_metadata_read_full_volume_encryption_key(
@@ -3763,10 +4025,14 @@ int bde_test_metadata_read_full_volume_encryption_key(
 	 result,
 	 1 );
 
-	memory_copy(
-	 metadata->full_volume_encryption_key->data,
-	 ciphertext,
-	 28 );
+	memcpy_result = memory_copy(
+	                 metadata->full_volume_encryption_key->data,
+	                 ciphertext,
+	                 28 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libbde_metadata_read_full_volume_encryption_key(
 	          metadata,
@@ -3823,10 +4089,14 @@ int bde_test_metadata_read_full_volume_encryption_key(
 	 result,
 	 1 );
 
-	memory_copy(
-	 metadata->full_volume_encryption_key->data,
-	 ciphertext,
-	 28 );
+	memcpy_result = memory_copy(
+	                 metadata->full_volume_encryption_key->data,
+	                 ciphertext,
+	                 28 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libbde_metadata_read_full_volume_encryption_key(
 	          metadata,
@@ -4063,6 +4333,7 @@ int bde_test_metadata_get_volume_identifier(
 
 	libbde_metadata_t *metadata = NULL;
 	libcerror_error_t *error    = NULL;
+	void *memset_result         = NULL;
 	int result                  = 0;
 
 	result = libbde_metadata_initialize(
@@ -4074,10 +4345,14 @@ int bde_test_metadata_get_volume_identifier(
 	 result,
 	 1 );
 
-	memory_set(
-	 metadata->volume_identifier,
-	 0x42,
-	 16 );
+	memset_result = memory_set(
+	                 metadata->volume_identifier,
+	                 0x42,
+	                 16 );
+
+	BDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	/* Test regular case
 	 */
@@ -4092,12 +4367,14 @@ int bde_test_metadata_get_volume_identifier(
 	 result,
 	 1 );
 
+	result = memory_compare(
+	          guid_data,
+	          metadata->volume_identifier,
+	          16 );
+
 	BDE_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  guid_data,
-	  metadata->volume_identifier,
-	  16 ),
+	 "result",
+	 result,
 	 0 );
 
 	BDE_TEST_ASSERT_IS_NULL(
@@ -4408,7 +4685,11 @@ int main(
 
 	return( EXIT_SUCCESS );
 
+#if defined( __GNUC__ ) && !defined( LIBBDE_DLL_IMPORT )
+
 on_error:
 	return( EXIT_FAILURE );
+
+#endif
 }
 
